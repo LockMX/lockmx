@@ -1,5 +1,12 @@
 import type { Locale } from "@/lib/i18n/config";
-import type { Money, ProductSummary } from "@/lib/shop/product";
+import type {
+  Money,
+  ProductDetail,
+  ProductOption,
+  ProductSpecification,
+  ProductSummary,
+  ProductVariant,
+} from "@/lib/shop/product";
 
 // Example products, so the shop sections can be judged before the catalogue
 // exists (spec 005, decision 5). Names and prices are invented working data,
@@ -14,6 +21,26 @@ export const exampleSections = ["racks", "tyres", "merchandise"] as const;
 
 type ExampleSection = (typeof exampleSections)[number];
 
+// A version of an example product, for one value of its choice.
+type ExampleVariant = {
+  value: Translated;
+  priceCents: number;
+  /** Not for sale when false; for sale by default. */
+  availableForSale?: boolean;
+  /** For sale, but out of stock. */
+  onOrder?: boolean;
+};
+
+// The one choice of an example product, such as the size.
+type ExampleChoice = {
+  name: Translated;
+  variants: readonly ExampleVariant[];
+};
+
+type ExampleSpecification = { label: Translated; value: Translated };
+
+// The card's price and availability are written by hand; a test keeps them
+// in line with the variants.
 type ExampleProduct = Omit<ProductSummary, "title" | "productType" | "price" | "compareAtPrice" | "isExample"> & {
   title: Translated;
   productType: Translated;
@@ -23,6 +50,13 @@ type ExampleProduct = Omit<ProductSummary, "title" | "productType" | "price" | "
   featured: boolean;
   priceCents: number;
   compareAtCents?: number;
+  /** Left out for a product with no choice: one variant, as Shopify gives it. */
+  choice?: ExampleChoice;
+  /** For sale, but out of stock (a product with no choice). */
+  onOrder?: boolean;
+  madeToMeasure?: boolean;
+  highlights?: readonly Translated[];
+  specifications?: readonly ExampleSpecification[];
 };
 
 const MODULAR_SYSTEM: Translated = { pt: "Sistema modular", en: "Modular system" };
@@ -33,6 +67,16 @@ const RACK = { productType: MODULAR_SYSTEM, section: "racks", featured: true } a
 const TYRE = { productType: TYRES, section: "tyres", featured: true } as const;
 const MERCH = { productType: MERCHANDISE, section: "merchandise", featured: false } as const;
 
+const DESCRIPTION: Translated = {
+  pt: "Produto de exemplo, para ver a página antes do catálogo. A descrição de cada produto vem da loja.",
+  en: "Example product, to see the page before the catalogue. Each product's description comes from the store.",
+};
+
+// Shopify's single option of a product with no choice.
+const NO_CHOICE = { name: "Title", value: "Default Title" };
+
+const same = (text: string): Translated => ({ pt: text, en: text });
+
 const EXAMPLES: readonly ExampleProduct[] = [
   {
     id: "example-1",
@@ -42,6 +86,14 @@ const EXAMPLES: readonly ExampleProduct[] = [
     priceCents: 8900,
     priceVaries: false,
     availableForSale: true,
+    highlights: [
+      { pt: "Encaixa no sistema modular", en: "Fits the modular system" },
+      { pt: "Montagem sem ferramentas", en: "Fitted without tools" },
+    ],
+    specifications: [
+      { label: { pt: "Peso", en: "Weight" }, value: same("1,2 kg") },
+      { label: { pt: "Material", en: "Material" }, value: { pt: "Alumínio", en: "Aluminium" } },
+    ],
   },
   {
     id: "example-2",
@@ -61,6 +113,15 @@ const EXAMPLES: readonly ExampleProduct[] = [
     priceCents: 7900,
     priceVaries: false,
     availableForSale: true,
+    madeToMeasure: true,
+    choice: {
+      name: { pt: "Viatura", en: "Vehicle" },
+      variants: [
+        { value: { pt: "Carrinha de exemplo A", en: "Example van A" }, priceCents: 7900 },
+        { value: { pt: "Carrinha de exemplo B", en: "Example van B" }, priceCents: 7900 },
+        { value: { pt: "Carrinha de exemplo C", en: "Example van C" }, priceCents: 7900 },
+      ],
+    },
   },
   {
     id: "example-4",
@@ -70,6 +131,13 @@ const EXAMPLES: readonly ExampleProduct[] = [
     priceCents: 7450,
     priceVaries: true,
     availableForSale: true,
+    choice: {
+      name: { pt: "Medida", en: "Size" },
+      variants: [
+        { value: same("90/100-21"), priceCents: 7450 },
+        { value: same("80/100-21"), priceCents: 7990, onOrder: true },
+      ],
+    },
   },
   {
     id: "example-5",
@@ -88,6 +156,7 @@ const EXAMPLES: readonly ExampleProduct[] = [
     priceCents: 4900,
     priceVaries: false,
     availableForSale: true,
+    onOrder: true,
   },
   {
     id: "example-7",
@@ -97,6 +166,15 @@ const EXAMPLES: readonly ExampleProduct[] = [
     priceCents: 2500,
     priceVaries: true,
     availableForSale: true,
+    choice: {
+      name: { pt: "Tamanho", en: "Size" },
+      variants: [
+        { value: same("S"), priceCents: 2500 },
+        { value: same("M"), priceCents: 2500 },
+        { value: same("L"), priceCents: 2500 },
+        { value: same("XL"), priceCents: 2800, availableForSale: false },
+      ],
+    },
   },
   {
     id: "example-8",
@@ -150,4 +228,66 @@ export function exampleProducts(locale: Locale, section?: string): ProductSummar
   return EXAMPLES.filter((example) => section === undefined || example.section === section).map(
     (example) => summaryOf(example, locale),
   );
+}
+
+function variantsOf(example: ExampleProduct, locale: Locale): ProductVariant[] {
+  if (!example.choice) {
+    return [
+      {
+        id: `${example.id}-variant-1`,
+        title: NO_CHOICE.value,
+        selectedOptions: [NO_CHOICE],
+        price: euros(example.priceCents),
+        ...(example.compareAtCents !== undefined && { compareAtPrice: euros(example.compareAtCents) }),
+        availableForSale: example.availableForSale,
+        currentlyNotInStock: example.onOrder ?? false,
+      },
+    ];
+  }
+
+  const name = example.choice.name[locale];
+  return example.choice.variants.map((variant, index) => ({
+    id: `${example.id}-variant-${index + 1}`,
+    title: variant.value[locale],
+    selectedOptions: [{ name, value: variant.value[locale] }],
+    price: euros(variant.priceCents),
+    availableForSale: variant.availableForSale ?? true,
+    currentlyNotInStock: variant.onOrder ?? false,
+  }));
+}
+
+function optionsOf(example: ExampleProduct, locale: Locale): ProductOption[] {
+  if (!example.choice) return [{ name: NO_CHOICE.name, values: [NO_CHOICE.value] }];
+  return [
+    {
+      name: example.choice.name[locale],
+      values: example.choice.variants.map((variant) => variant.value[locale]),
+    },
+  ];
+}
+
+function specificationsOf(example: ExampleProduct, locale: Locale): ProductSpecification[] {
+  return (example.specifications ?? []).map(({ label, value }) => ({
+    label: label[locale],
+    value: value[locale],
+  }));
+}
+
+// The page of an example product, with no photos: they are the neutral
+// placeholder.
+export function exampleProduct(locale: Locale, handle: string): ProductDetail | undefined {
+  const example = EXAMPLES.find((each) => each.handle === handle);
+  if (!example) return undefined;
+
+  return {
+    ...summaryOf(example, locale),
+    images: [],
+    description: DESCRIPTION[locale],
+    options: optionsOf(example, locale),
+    variants: variantsOf(example, locale),
+    seo: {},
+    madeToMeasure: example.madeToMeasure ?? false,
+    highlights: (example.highlights ?? []).map((highlight) => highlight[locale]),
+    specifications: specificationsOf(example, locale),
+  };
 }

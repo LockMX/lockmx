@@ -56,3 +56,47 @@ export type ShopSectionEntry = {
 export const availabilities = ["in", "out"] as const;
 
 export type Availability = (typeof availabilities)[number];
+
+// A choice the buyer makes, such as the size. A product without choices has
+// Shopify's single "Title" option, valued "Default Title".
+export type ProductOption = {
+  name: string;
+  values: string[];
+};
+
+// One buyable version of a product (Shopify's `ProductVariant`).
+export type ProductVariant = {
+  /** Shopify's global id: what the cart is given. */
+  id: string;
+  title: string;
+  sku?: string;
+  selectedOptions: { name: string; value: string }[];
+  price: Money;
+  /** Only when it is greater than the price. */
+  compareAtPrice?: Money;
+  availableForSale: boolean;
+  /** For sale, but out of stock: sent once it is back (backorder). */
+  currentlyNotInStock: boolean;
+};
+
+// A row of the specifications table, from a `Label: value` line.
+export type ProductSpecification = {
+  label: string;
+  value: string;
+};
+
+// A product as its page shows it (spec 007, T2).
+export type ProductDetail = ProductSummary & {
+  /** Every photo, in the store's order. */
+  images: ProductImage[];
+  /** Shopify's text without HTML. */
+  description: string;
+  options: ProductOption[];
+  variants: ProductVariant[];
+  seo: { title?: string; description?: string };
+  /** Made for the buyer's vehicle (decision 12): the variants are the vehicles already made. */
+  madeToMeasure: boolean;
+  /** "Características principais" (decision 14). */
+  highlights: string[];
+  specifications: ProductSpecification[];
+};

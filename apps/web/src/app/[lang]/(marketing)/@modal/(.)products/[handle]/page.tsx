@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { ProductPanel } from "@/components/site/product-panel";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
 import { getMessages } from "@/server/i18n/messages";
-import { findShopProduct } from "@/server/shop/shop-listing";
+import { getProduct } from "@/server/shop/product-page";
 
 type ProductPanelPageProps = {
   params: Promise<{ handle: string }>;
@@ -17,7 +17,7 @@ type ProductPanelPageProps = {
 export default async function ProductPanelPage({ params }: ProductPanelPageProps) {
   const { handle } = await params;
   const locale = await getCurrentLocale();
-  const product = await findShopProduct(locale, handle);
+  const product = await getProduct(locale, handle);
   if (!product) notFound();
   const { shop } = await getMessages(locale);
 

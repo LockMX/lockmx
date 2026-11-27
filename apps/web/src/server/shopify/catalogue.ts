@@ -26,7 +26,7 @@ export const PAGE_SIZE = 250;
 const COUNTRY = "PT";
 const LANGUAGE: Record<Locale, string> = { pt: "PT_PT", en: "EN" };
 
-type ShopifyImage = { url: string; altText?: string | null; width?: number | null; height?: number | null };
+export type ShopifyImage = { url: string; altText?: string | null; width?: number | null; height?: number | null };
 
 export type ShopifyProduct = {
   id: string;
@@ -45,7 +45,7 @@ export type ShopifySection = {
   image?: ProductImage;
 };
 
-const IMAGE = "url altText width height";
+export const IMAGE = "url altText width height";
 
 // The fields of a product card, shared with the search (T10).
 export const PRODUCT_FIELDS = `
@@ -76,7 +76,7 @@ type MenuItem = {
   resource: { __typename: string; handle?: string; title?: string; image?: ShopifyImage | null } | null;
 };
 
-function toImage(image: ShopifyImage | null | undefined): ProductImage | undefined {
+export function toImage(image: ShopifyImage | null | undefined): ProductImage | undefined {
   if (!image) return undefined;
   return {
     url: image.url,

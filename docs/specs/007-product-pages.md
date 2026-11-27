@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 and T2 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -244,6 +244,15 @@ Added by this spec:
   - an example product is flagged.
 - Tests: unit tests with a `fetch` double for the mapping, the three stock states, absent metafields, an unknown handle and both locales.
 - Commit: `feat: read product details from the store`
+- Notes (2026-11-27):
+  - `getProduct(locale, handle)` in `server/shop/product-page.ts`: the spec wrote `getProduct(handle, locale)`, the code's convention puts the locale first (`findShopSection(locale, key)`). It replaces T1's `findShopProduct`, removed with its tests. Null for a handle the shop does not have, a product that cannot be read exactly and a failed read: the page is then not found, never an example.
+  - The summary fields come from `toProductSummary`, so "Desde" and the compare-at rule are the cards' own. A variant's compare-at price is kept only when greater than its price, in the same currency. A malformed price of any variant leaves the product out.
+  - Each variant carries its `sku` too, outside the planned list: T3 shows it in the buying column.
+  - Options are read from `optionValues` (`values` is deprecated). Photos and variants are read up to 250, one page.
+  - Metafields are matched by namespace and key, not by position. Only `"true"` makes a product made to measure. A list that is not a JSON array of texts gives an empty list; blank lines are left out. A specification line is split at its first colon, and one without a label or a value is left out. Each metafield definition needs storefront access in Shopify, or the store answers null (an empty list): to tell the client with open point 5.
+  - Checked against the store (2026-11-27, read only): the query is valid; an unknown handle gives `null`; a product with no choices has the option `Title` with `Default Title`; absent metafields are `null` entries; SEO fields are `null` when unset.
+  - Input to T3 and decision 13: `description` loses the paragraphs. The store's "LockMX Pit Station" has several `<p>` in `descriptionHtml` and one single line in `description`. Paragraphs need `descriptionHtml`, sanitised, which needs a new production dependency: the owner decides in T3.
+  - Example data: the nine examples are kept (the listings' end-to-end tests count them). The boot support is made to measure, with three example vans at one price; the front tyre has two sizes, one on order; the hanger is on order; the T-shirt's XL is not for sale; the helmet support has highlights and specifications. Every example shares one description and has no photos. A unit test keeps each card's price, "Desde", compare-at price and availability in line with its variants, and variant ids unique.
 
 ### T3. Product view
 - Description: the content shared by the panel and the page, as server components with strings through props.
@@ -281,6 +290,7 @@ Added by this spec:
   - Escape, the close button and a click on the backdrop call `router.back()`.
   - The card's photo grows into the first photo of the panel and back (`ViewTransition`), with a transition type of its own so the page crossfade of spec 006 does not play.
   - Whether this extends `components/ui/surfaces/dialog.tsx` (sizes `sm` to `lg`) or is a site component on the native element is decided by reading it. Decided in the task notes.
+  - The owner confirmed on 2026-11-27 that the photo going back into the card on close is wanted. It is the case that crashed WebKit in T1 (T1 notes), so it is the first slice of T4, tried on WebKit before the rest. If it still crashes, the trade-off goes back to the owner.
 - Planned files: `components/site/product-panel.tsx`, the intercepting page, `styles/tokens.css` (durations, if new), `app/globals.css` (reduced motion of the new transition), their tests, `e2e/product-page.spec.ts`.
 - Acceptance criteria:
   - focus moves into the panel and back to the card on close;
