@@ -70,7 +70,8 @@ Online store for LockMX (motocross products: tyres and racks for carrying equipm
 - Hosting: Vercel, Hobby plan; a paid plan is considered after the shop is launched (ADR 0007).
 - Search suggestions: rate limit in the hosting firewall (ADR 0016).
 - Shop: spec 005 is in progress, only T11 left (waits for the supplier).
-- Spec 006, visual refinements (motion, section titles, footer), is done. Next: the product pages, from an idea to a new spec (007); its starting points are in spec 005, "Still open".
+- Spec 006, visual refinements (motion, section titles, footer), is done.
+- Spec 007, the product pages and the cart, is a draft waiting for approval (`docs/specs/007-product-pages.md`). The customer garage is a separate idea on the branch `idea/customer-garage`.
 - Open (ADR before choosing): cookie consent management.
 - Accepted: Vitest as unit test runner (ADR 0004), Playwright as end-to-end test runner (ADR 0013).
 - Web app specific rules: `apps/web/AGENTS.md`.

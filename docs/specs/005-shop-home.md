@@ -84,7 +84,7 @@ The shapes of T1 follow what the Storefront API returns (see "Sources"), so read
 ## Still open
 
 - **T11 waits for the supplier** (open point 1): Shopify Payments is active in the client's store (owner, 2026-11-25), the owner is talking to the supplier. The site has no cart yet (decision 7), so the "one real order" needs a checkout address made outside the site, for example a cart created once from the developer's machine, which needs a Storefront permission to write carts that the storefront does not have now (read-only by design). To decide with the owner when T11 starts; otherwise the order waits for the cart spec.
-- After this spec: the product pages spec (decision 7), then the cart and checkout hand-over.
+- After this spec: the product pages spec (decision 7), which also takes the cart and the checkout hand-over (owner, 2026-11-27; `007-product-pages.md`).
 - **The shop joins the sitemap with the product pages spec** (owner, 2026-11-25): `/shop`, its sections and the product pages, read from the store. It was left out while it could show example products; at launch the store is connected and shows only its own products (decision 5), so that reason no longer holds. The details are settled in that spec.
 - **What the product pages spec starts from** (gathered 2026-11-25): it begins with an idea in `../ideas/`, as `../README.md` sets out.
   - The page's content is the store's (name, description, photographs, variants, price, stock), the layout the site's (decision 7). Prices only as Shopify returns them, per variant.
@@ -93,7 +93,7 @@ The shapes of T1 follow what the Storefront API returns (see "Sources"), so read
   - Addresses: the structure in English, product handles may stay in Portuguese (decision 15). Collection handles come back translated under `EN` when the translation app translates them (T8 notes); whether product handles do too is not checked.
   - The sitemap: `/shop`, its sections and the product pages (above). The end-to-end test that keeps `/shop` out of it (`e2e/shop-listing.spec.ts`) changes then.
   - Still open from this spec: pagination past 250 products (open point 2); whether supplier products come back like the store's own (T11).
-  - Out of it: the cart and the checkout hand-over, the spec after. Writing a cart needs a Storefront permission the storefront does not have (read-only by design).
+  - The cart and the checkout hand-over joined that spec (owner, 2026-11-27). Writing a cart needs the Storefront cart permissions, added there.
 
 ## Working branch
 
