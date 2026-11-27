@@ -23,6 +23,7 @@ export {
   type DataTableColumn,
   type DataTableProps,
 } from "./data/data-table";
+export { ScrollRegion, type ScrollRegionProps } from "./data/scroll-region";
 export { Checkbox, type CheckboxProps } from "./forms/checkbox";
 export {
   Field,

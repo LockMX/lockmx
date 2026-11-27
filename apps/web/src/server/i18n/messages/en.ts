@@ -160,6 +160,23 @@ export const en: Messages = {
     panel: {
       close: "Close",
     },
+    // The product page and its panel (spec 007, T3).
+    productPage: {
+      // Before the price of a product whose variants do not all cost the same.
+      from: "From",
+      sku: "SKU {sku}",
+      stock: {
+        "in-stock": { title: "Ready to ship", line: "In stock" },
+        "on-order": { title: "Out of stock for now", line: "Available to order" },
+        unavailable: { title: "No stock expected", line: "Not available to buy" },
+      },
+      highlights: "Key features",
+      description: "Description",
+      specifications: "Specifications",
+      photos: "Photos",
+      // A photo without its own description.
+      photo: "{title}, photo {index} of {total}",
+    },
     search: {
       label: "Search products",
       submit: "Search",

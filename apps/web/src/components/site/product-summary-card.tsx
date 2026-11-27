@@ -26,10 +26,12 @@ type ProductSummaryCardProps = {
   labels: ProductSummaryCardLabels;
 };
 
-function priceOf(
+// The price of a product as a card and its page show it: the lowest, and the
+// price before a reduction only when every variant costs the same.
+export function summaryPrice(
   product: ProductSummary,
   locale: string,
-  labels: ProductSummaryCardLabels,
+  labels: Pick<ProductSummaryCardLabels, "compareAt" | "current">,
 ): PriceAmount {
   const price = {
     amountCents: product.price.amountCents,
@@ -69,7 +71,7 @@ export function ProductSummaryCard({
         title={product.title}
         href={href}
         category={product.productType}
-        price={priceOf(product, priceLocale, labels)}
+        price={summaryPrice(product, priceLocale, labels)}
         image={imageOf(product, imageSizes)}
         stock={product.availableForSale ? "in" : "out"}
         stockLabel={product.availableForSale ? labels.inStock : labels.outOfStock}

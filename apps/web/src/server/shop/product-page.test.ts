@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProductDetail } from "@/lib/shop/product";
 import { getShopifyConfig, type ShopifyConfig } from "@/server/shopify/config";
 import { readProduct } from "@/server/shopify/product";
-import { getProduct } from "@/server/shop/product-page";
+import { getProduct, productMetadata } from "@/server/shop/product-page";
 
 // The page asks for a product without knowing where it comes from: the store
 // once it is connected, the example data until then (spec 005, decision 5).
@@ -58,5 +58,49 @@ describe("with the store connected", () => {
     vi.mocked(readProduct).mockResolvedValue(null);
 
     expect(await getProduct("pt", "example-rear-tyre")).toBeNull();
+  });
+});
+
+describe("productMetadata", () => {
+  const detail = {
+    handle: "cabide",
+    title: "Cabide modular",
+    seo: {},
+    description: [{ kind: "paragraph", content: [{ kind: "text", text: "Um cabide com 3 ganchos." }] }],
+  } as unknown as ProductDetail;
+
+  test("is named after the product, with its address in both languages", () => {
+    expect(productMetadata("pt", detail, "A loja")).toEqual({
+      title: "Cabide modular",
+      description: "Um cabide com 3 ganchos.",
+      alternates: {
+        canonical: "/pt/products/cabide",
+        languages: { "pt-PT": "/pt/products/cabide", en: "/en/products/cabide", "x-default": "/pt/products/cabide" },
+      },
+    });
+  });
+
+  test("takes the SEO title and description of the store first", () => {
+    const metadata = productMetadata("en", { ...detail, seo: { title: "Cabide LockMX", description: "Três ganchos." } }, "");
+
+    expect(metadata).toMatchObject({ title: "Cabide LockMX", description: "Três ganchos." });
+  });
+
+  test("shortens a long description at a word, to the length search engines show", () => {
+    const words = Array.from({ length: 60 }, (_, index) => `palavra${index}`).join(" ");
+    const description = productMetadata(
+      "pt",
+      { ...detail, description: [{ kind: "paragraph", content: [{ kind: "text", text: words }] }] },
+      "",
+    ).description as string;
+
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(description.endsWith("…")).toBe(true);
+    expect(words.startsWith(description.slice(0, -1))).toBe(true);
+    expect(words[description.length - 1]).toBe(" ");
+  });
+
+  test("falls back to the site's description when the product has none", () => {
+    expect(productMetadata("pt", { ...detail, description: [] }, "A loja").description).toBe("A loja");
   });
 });
