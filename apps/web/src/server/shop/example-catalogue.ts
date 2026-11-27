@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n/config";
 import type {
+  DescriptionBlock,
   Money,
   ProductDetail,
   ProductOption,
@@ -55,6 +56,8 @@ type ExampleProduct = Omit<ProductSummary, "title" | "productType" | "price" | "
   /** For sale, but out of stock (a product with no choice). */
   onOrder?: boolean;
   madeToMeasure?: boolean;
+  /** Left out for the description every example shares. */
+  description?: Record<Locale, DescriptionBlock[]>;
   highlights?: readonly Translated[];
   specifications?: readonly ExampleSpecification[];
 };
@@ -67,9 +70,27 @@ const RACK = { productType: MODULAR_SYSTEM, section: "racks", featured: true } a
 const TYRE = { productType: TYRES, section: "tyres", featured: true } as const;
 const MERCH = { productType: MERCHANDISE, section: "merchandise", featured: false } as const;
 
-const DESCRIPTION: Translated = {
-  pt: "Produto de exemplo, para ver a página antes do catálogo. A descrição de cada produto vem da loja.",
-  en: "Example product, to see the page before the catalogue. Each product's description comes from the store.",
+const plain = (text: string) => ({ kind: "text", text }) as const;
+const bold = (text: string) => ({ kind: "text", text, bold: true }) as const;
+const paragraph = (text: string): DescriptionBlock => ({ kind: "paragraph", content: [plain(text)] });
+
+const DESCRIPTION: Record<Locale, DescriptionBlock[]> = {
+  pt: [paragraph("Produto de exemplo, para ver a página antes do catálogo. A descrição de cada produto vem da loja.")],
+  en: [paragraph("Example product, to see the page before the catalogue. Each product's description comes from the store.")],
+};
+
+// A description with the formatting a merchant can give it.
+const HELMET_SUPPORT_DESCRIPTION: Record<Locale, DescriptionBlock[]> = {
+  pt: [
+    { kind: "paragraph", content: [bold("Suporte de exemplo"), plain(" para guardar dois capacetes na carrinha.")] },
+    paragraph("Encaixa nos perfis do sistema modular, ao lado dos outros suportes."),
+    { kind: "list", ordered: false, items: [[plain("Dois capacetes")], [plain("Fixação sem ferramentas")]] },
+  ],
+  en: [
+    { kind: "paragraph", content: [bold("Example support"), plain(" to keep two helmets in the van.")] },
+    paragraph("It fits the rails of the modular system, beside the other supports."),
+    { kind: "list", ordered: false, items: [[plain("Two helmets")], [plain("Fitted without tools")]] },
+  ],
 };
 
 // Shopify's single option of a product with no choice.
@@ -86,6 +107,7 @@ const EXAMPLES: readonly ExampleProduct[] = [
     priceCents: 8900,
     priceVaries: false,
     availableForSale: true,
+    description: HELMET_SUPPORT_DESCRIPTION,
     highlights: [
       { pt: "Encaixa no sistema modular", en: "Fits the modular system" },
       { pt: "Montagem sem ferramentas", en: "Fitted without tools" },
@@ -282,7 +304,7 @@ export function exampleProduct(locale: Locale, handle: string): ProductDetail | 
   return {
     ...summaryOf(example, locale),
     images: [],
-    description: DESCRIPTION[locale],
+    description: (example.description ?? DESCRIPTION)[locale],
     options: optionsOf(example, locale),
     variants: variantsOf(example, locale),
     seo: {},
