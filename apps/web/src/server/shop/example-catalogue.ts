@@ -3,6 +3,7 @@ import type {
   DescriptionBlock,
   Money,
   ProductDetail,
+  ProductImage,
   ProductOption,
   ProductSpecification,
   ProductSummary,
@@ -42,7 +43,10 @@ type ExampleSpecification = { label: Translated; value: Translated };
 
 // The card's price and availability are written by hand; a test keeps them
 // in line with the variants.
-type ExampleProduct = Omit<ProductSummary, "title" | "productType" | "price" | "compareAtPrice" | "isExample"> & {
+type ExampleProduct = Omit<
+  ProductSummary,
+  "title" | "productType" | "image" | "price" | "compareAtPrice" | "isExample"
+> & {
   title: Translated;
   productType: Translated;
   /** The section of the shop it is listed in. */
@@ -56,6 +60,8 @@ type ExampleProduct = Omit<ProductSummary, "title" | "productType" | "price" | "
   /** For sale, but out of stock (a product with no choice). */
   onOrder?: boolean;
   madeToMeasure?: boolean;
+  /** The neutral example photos; the card shows the first. */
+  images?: readonly ProductImage[];
   /** Left out for the description every example shares. */
   description?: Record<Locale, DescriptionBlock[]>;
   highlights?: readonly Translated[];
@@ -98,6 +104,14 @@ const NO_CHOICE = { name: "Title", value: "Default Title" };
 
 const same = (text: string): Translated => ({ pt: text, en: text });
 
+// Neutral photos in `public/examples`, so the photo viewer can be seen before
+// the catalogue (spec 007, T5). Without alternative text: the page names them.
+const EXAMPLE_PHOTOS: readonly ProductImage[] = [1, 2, 3, 4].map((index) => ({
+  url: `/examples/photo-${index}.svg`,
+  width: 1200,
+  height: 900,
+}));
+
 const EXAMPLES: readonly ExampleProduct[] = [
   {
     id: "example-1",
@@ -107,6 +121,7 @@ const EXAMPLES: readonly ExampleProduct[] = [
     priceCents: 8900,
     priceVaries: false,
     availableForSale: true,
+    images: EXAMPLE_PHOTOS,
     description: HELMET_SUPPORT_DESCRIPTION,
     highlights: [
       { pt: "Encaixa no sistema modular", en: "Fits the modular system" },
@@ -228,7 +243,7 @@ function summaryOf(example: ExampleProduct, locale: Locale): ProductSummary {
     handle: example.handle,
     title: example.title[locale],
     productType: example.productType[locale],
-    ...(example.image && { image: example.image }),
+    ...(example.images?.[0] && { image: example.images[0] }),
     price: euros(example.priceCents),
     priceVaries: example.priceVaries,
     ...(example.compareAtCents !== undefined && {
@@ -295,15 +310,15 @@ function specificationsOf(example: ExampleProduct, locale: Locale): ProductSpeci
   }));
 }
 
-// The page of an example product, with no photos: they are the neutral
-// placeholder.
+// The page of an example product. Without photos, the page shows the
+// neutral placeholder.
 export function exampleProduct(locale: Locale, handle: string): ProductDetail | undefined {
   const example = EXAMPLES.find((each) => each.handle === handle);
   if (!example) return undefined;
 
   return {
     ...summaryOf(example, locale),
-    images: [],
+    images: [...(example.images ?? [])],
     description: (example.description ?? DESCRIPTION)[locale],
     options: optionsOf(example, locale),
     variants: variantsOf(example, locale),

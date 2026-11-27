@@ -325,6 +325,25 @@ dialog[data-rise]:modal {
   animation: panel-rise var(--duration-slow) var(--ease-out);
 }
 
+/* The magnifier over a product photo (product-gallery-mosaic.tsx, spec 007,
+   T5): on hover it follows the pointer (`--zoom-x`, `--zoom-y`), on focus it
+   holds the centre. Never on a device without hover or a fine pointer. */
+@media (hover: hover) and (pointer: fine) {
+  [data-magnify] [data-magnified] {
+    transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
+    transition: scale var(--duration-fade) var(--ease-out);
+  }
+
+  [data-magnify]:hover [data-magnified],
+  [data-magnify]:focus-visible [data-magnified] {
+    scale: 2;
+  }
+
+  [data-magnify]:focus-visible:not(:hover) [data-magnified] {
+    transform-origin: 50% 50%;
+  }
+}
+
 @keyframes panel-rise {
   from {
     opacity: 0;

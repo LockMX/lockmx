@@ -182,6 +182,16 @@ export const pt = {
       photos: "Fotografias",
       // A photo without its own description.
       photo: "{title}, fotografia {index} de {total}",
+      // The photos opened large (T5). {photo} is the name of a photo.
+      enlarge: "Ver em grande: {photo}",
+      viewer: {
+        name: "Fotografias de {title}",
+        counter: "{index} de {total}",
+        previous: "Fotografia anterior",
+        next: "Fotografia seguinte",
+        thumbnails: "Miniaturas",
+        close: "Fechar",
+      },
     },
     search: {
       label: "Pesquisar produtos",

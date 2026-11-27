@@ -209,18 +209,26 @@ for (const locale of locales) {
       await expect(page.locator("#featured")).toBeFocused();
     });
 
-    test("every image has dimensions and an alternative text", async ({ page }) => {
+    // A product photo fills a box whose size is set by its aspect ratio
+    // (`next/image` `fill`): the box keeps its place before the photo loads.
+    test("every image has dimensions, or fills a box of its own, and an alternative text", async ({ page }) => {
       const images = await page.getByRole("main").locator("img").evaluateAll((elements) =>
         elements.map((element) => ({
           width: element.getAttribute("width"),
           height: element.getAttribute("height"),
+          fills: element.getAttribute("data-nimg") === "fill",
+          box: element.parentElement?.getBoundingClientRect().height ?? 0,
           alt: element.getAttribute("alt"),
         })),
       );
 
       for (const image of images) {
-        expect(Number(image.width)).toBeGreaterThan(0);
-        expect(Number(image.height)).toBeGreaterThan(0);
+        if (image.fills) {
+          expect(image.box).toBeGreaterThan(0);
+        } else {
+          expect(Number(image.width)).toBeGreaterThan(0);
+          expect(Number(image.height)).toBeGreaterThan(0);
+        }
         expect(image.alt).not.toBeNull();
       }
     });

@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T4 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T5 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -347,6 +347,15 @@ Added by this spec:
   - Escape in the viewer leaves the panel open.
 - Tests: unit tests for moving between photos, wrapping around, the counter and the labels. End-to-end: open, move, close in the panel and on the page.
 - Commit: `feat: add the product photo viewer`
+- Notes (2026-11-27):
+  - The example helmet support has four neutral example photos (`public/examples/photo-*.svg`, served unoptimised as every local SVG, bundled `image.md`), so the viewer can be seen and tested before the catalogue. Its card shows the first. The other examples keep the placeholder.
+  - The mosaic became a client component: each photo is a button that opens the viewer. A product without photos has nothing to open.
+  - The viewer is `product-photo-viewer.tsx`, on the native `<dialog>`, with the photo it shows held by the mosaic. The moving between photos wraps around (`lib/site/step-index.ts`). The counter is announced (`aria-live`). The thumbnails are a column on the left from 768 px and a row at the bottom below it. The current one has `aria-current` and the others are dimmed.
+  - The morph follows the owner's decision under T4: outside the Safari engine only, where it crashed after a modal had morphed. Unlike the panel, the viewer is opened and closed by a change of state, not of the history, so it morphs on close too, into the mosaic photo of the photo shown. Each mosaic photo has a name of its own (from `useId`, unique in the page), and the photo the viewer shows gives its name up while it is open.
+  - Escape in the viewer closes only it: its `cancel` is prevented and stopped, and the panel only answers a `cancel` of its own. Checked by keyboard and pointer in Chromium, Firefox and WebKit.
+  - The magnifier scales the photo two times under the pointer, and holds the centre on focus, inside `(hover: hover) and (pointer: fine)` (`globals.css`).
+  - The mosaic and viewer share the photo name helper (`photo-name.ts`).
+  - Visual check at 320, 768, 1024 and 1440 px on the example.
 
 ### T6. Storefront cart client
 - Description:
