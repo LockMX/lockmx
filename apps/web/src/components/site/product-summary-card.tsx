@@ -1,10 +1,10 @@
-import {
-  ActivateOnTap,
-  Badge,
-  ProductCard,
-  type PriceAmount,
-  type ProductImage,
-} from "@/components/ui";
+"use client";
+
+import { useOpenProduct } from "@/components/site/open-product";
+import { PhotoMorph, usePhotoMorph, useSettled } from "@/components/site/photo-morph";
+import { summaryPrice } from "@/components/site/product-price";
+import { productPhotoTransitionName } from "@/components/site/product-photo-transition";
+import { ActivateOnTap, Badge, ProductCard, type ProductImage } from "@/components/ui";
 import type { ProductSummary } from "@/lib/shop/product";
 
 export type ProductSummaryCardLabels = {
@@ -26,28 +26,6 @@ type ProductSummaryCardProps = {
   labels: ProductSummaryCardLabels;
 };
 
-// The price of a product as a card and its page show it: the lowest, and the
-// price before a reduction only when every variant costs the same.
-export function summaryPrice(
-  product: ProductSummary,
-  locale: string,
-  labels: Pick<ProductSummaryCardLabels, "compareAt" | "current">,
-): PriceAmount {
-  const price = {
-    amountCents: product.price.amountCents,
-    currency: product.price.currencyCode,
-    locale,
-  };
-  if (!product.compareAtPrice) return price;
-
-  return {
-    ...price,
-    compareAtCents: product.compareAtPrice.amountCents,
-    compareAtLabel: labels.compareAt,
-    currentLabel: labels.current,
-  };
-}
-
 function imageOf(product: ProductSummary, sizes: string): ProductImage | undefined {
   if (!product.image) return undefined;
   return { src: product.image.url, alt: product.image.altText, sizes };
@@ -64,6 +42,13 @@ export function ProductSummaryCard({
   imageSizes,
   labels,
 }: ProductSummaryCardProps) {
+  // The photo morphs into the panel's first photo (spec 007, T4). While the
+  // product is open, the panel's photo carries the name: one at a time.
+  const open = useOpenProduct() === product.handle;
+  const settled = useSettled();
+  // Wrapped only where it can morph: a change of wrapper remounts the photo.
+  const named = usePhotoMorph() && settled && !open;
+
   return (
     // On a device without hover, the card plays its lock-in effect when tapped.
     <ActivateOnTap className="relative grid">
@@ -75,6 +60,11 @@ export function ProductSummaryCard({
         image={imageOf(product, imageSizes)}
         stock={product.availableForSale ? "in" : "out"}
         stockLabel={product.availableForSale ? labels.inStock : labels.outOfStock}
+        wrapImage={
+          named
+            ? (imageBox) => <PhotoMorph name={productPhotoTransitionName(product.handle)}>{imageBox}</PhotoMorph>
+            : undefined
+        }
       />
       {product.isExample && (
         // Over the card, and let through: the card is one link.

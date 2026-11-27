@@ -4,7 +4,7 @@ import {
   ProductGalleryMosaic,
   type ProductGalleryMosaicLabels,
 } from "@/components/site/product-gallery-mosaic";
-import { summaryPrice } from "@/components/site/product-summary-card";
+import { summaryPrice } from "@/components/site/product-price";
 import { StockStatus, type StockStatusLabels } from "@/components/site/stock-status";
 import { Badge, Price } from "@/components/ui";
 import type { ProductDetail, ProductSpecification } from "@/lib/shop/product";
@@ -33,6 +33,8 @@ type ProductViewProps = {
   labels: ProductViewLabels;
   /** The buying controls (T8). */
   buying?: React.ReactNode;
+  /** In the panel: the name the first photo shares with the card (T4). */
+  photoTransitionName?: string;
 };
 
 const SUBHEADING = "font-display text-heading-md leading-snug font-extrabold tracking-display text-text-strong uppercase italic";
@@ -81,14 +83,19 @@ function Specifications({ title, rows }: { title: string; rows: readonly Product
  * header while the photos scroll; then the details. One column below 1024 px.
  * Every block without content is left out.
  */
-export function ProductView({ product, priceLocale, labels, buying }: ProductViewProps) {
+export function ProductView({ product, priceLocale, labels, buying, photoTransitionName }: ProductViewProps) {
   const variant = shownVariant(product.variants);
   const hasDetails = product.description.length > 0 || product.specifications.length > 0;
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-16 px-gutter py-10 md:py-16">
       <div className="grid items-start gap-10 lg:grid-cols-[7fr_5fr] lg:gap-12">
-        <ProductGalleryMosaic title={product.title} images={product.images} labels={labels} />
+        <ProductGalleryMosaic
+          title={product.title}
+          images={product.images}
+          labels={labels}
+          firstPhotoTransitionName={photoTransitionName}
+        />
         <div data-product-buying className="flex flex-col gap-6 lg:sticky lg:top-header lg:pt-6">
           <div className="flex flex-col gap-3">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-tight font-bold tracking-eyebrow text-text-accent uppercase">

@@ -152,6 +152,8 @@
   --container-max: 80rem;
   --container-pad: 1rem;
   --header-height: 3.5rem;
+  /* The product panel on a wide screen, the page darkened above and below it (spec 007). */
+  --height-panel: 88dvh;
 
   /* Radii: hard-edged */
   --radius-none: 0;

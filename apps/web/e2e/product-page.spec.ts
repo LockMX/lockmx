@@ -58,6 +58,11 @@ function panel(page: Page, title: string): Locator {
   return page.getByRole("dialog", { name: title });
 }
 
+// Waits for the panel to finish its entrance, so it is measured where it rests.
+async function settled(dialog: Locator) {
+  await dialog.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+}
+
 function cardLink(page: Page, region: string, title: string): Locator {
   return page
     .getByRole("main")
@@ -82,22 +87,43 @@ async function pageWasKept(page: Page): Promise<boolean> {
   );
 }
 
-// Counts the view transitions the page starts.
+type Animated = { pseudo: string; duration: number };
+
+// Counts the view transitions the page starts, and records what each one
+// animates: its pseudo-elements and how long they last.
 async function countViewTransitions(page: Page) {
   await page.addInitScript(() => {
-    const counted = window as unknown as { viewTransitions: number };
+    const counted = window as unknown as { viewTransitions: number; animated: Animated[][] };
     counted.viewTransitions = 0;
+    counted.animated = [];
     const start = Document.prototype.startViewTransition;
     if (!start) return;
     Document.prototype.startViewTransition = function (this: Document, ...args) {
       counted.viewTransitions += 1;
-      return start.apply(this, args);
+      const transition = start.apply(this, args);
+      const index = counted.animated.push([]) - 1;
+      transition.ready
+        .then(() => {
+          counted.animated[index] = document.getAnimations().flatMap((animation) => {
+            const effect = animation.effect as KeyframeEffect | null;
+            if (!effect?.pseudoElement) return [];
+            return [{ pseudo: effect.pseudoElement, duration: Number(effect.getComputedTiming().duration) }];
+          });
+        })
+        .catch((error: Error) => {
+          counted.animated[index] = [{ pseudo: `skipped: ${error.name} ${error.message}`, duration: 0 }];
+        });
+      return transition;
     } as typeof start;
   });
 }
 
 function viewTransitions(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { viewTransitions: number }).viewTransitions);
+}
+
+function animated(page: Page): Promise<Animated[]> {
+  return page.evaluate(() => (window as unknown as { animated: Animated[][] }).animated.flat());
 }
 
 for (const locale of locales) {
@@ -114,7 +140,7 @@ for (const locale of locales) {
       await cardLink(page, locale.products, locale.product.title).click();
       await expect(panel(page, locale.product.title)).toBeVisible();
       await expect(page).toHaveURL(productUrl);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText([locale.shop]);
+      await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText([locale.shop]);
 
       await page.goBack();
       await expect(panel(page, locale.product.title)).toHaveCount(0);
@@ -211,7 +237,7 @@ for (const locale of locales) {
       await expect(page).toHaveURL(new RegExp(`${missing}$`));
       await expect(panel(page, locale.notFound)).toBeVisible();
       // The page behind is still there.
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText([locale.shop]);
+      await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText([locale.shop]);
 
       // Its link to the home page closes it.
       await panel(page, locale.notFound).getByRole("link", { name: locale.home }).click();
@@ -272,6 +298,143 @@ for (const locale of locales) {
 
       expect(response?.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText([locale.notFound]);
+    });
+  });
+
+  // The panel (spec 007, T4).
+  test.describe(`${locale.path} product panel, its look and its ways out`, () => {
+    const shopUrl = new RegExp(`${locale.path}/shop$`);
+    const morph = `::view-transition-group(product-photo-${locale.product.handle})`;
+
+    // Decided by the owner (T4 notes): the Safari engine crashed after the morph.
+    test("the card's photo grows into the panel, and in the Safari engine the panel rises in", async ({
+      page,
+      browserName,
+    }) => {
+      await countViewTransitions(page);
+      await page.goto(`${locale.path}/shop`);
+      const supported = await page.evaluate(() => "startViewTransition" in document);
+
+      await cardLink(page, locale.products, locale.product.title).click();
+
+      const dialog = panel(page, locale.product.title);
+      await expect(dialog).toBeVisible();
+      if (browserName === "webkit") {
+        await expect(dialog).toHaveAttribute("data-rise", "");
+        expect((await animated(page)).map((each) => each.pseudo)).not.toContain(morph);
+      } else if (supported) {
+        await expect.poll(async () => (await animated(page)).map((each) => each.pseudo)).toContain(morph);
+      }
+      if (browserName !== "webkit") await expect(dialog).not.toHaveAttribute("data-rise");
+    });
+
+    // The helmet support is in the shop and among the featured products of the
+    // home page: its card must not fly from one to the other.
+    test("a change of page does not fly a card to the same product on the next page", async ({ page }) => {
+      await countViewTransitions(page);
+      await page.goto(`${locale.path}/shop`);
+      await expect(cardLink(page, locale.products, locale.featuredProduct.title)).toBeVisible();
+
+      await page.getByRole("banner").locator(`a[href="${locale.path}"]`).first().click();
+
+      await expect(cardLink(page, locale.featured, locale.featuredProduct.title)).toBeVisible();
+      const pseudos = (await animated(page)).map((each) => each.pseudo);
+      expect(pseudos.filter((pseudo) => pseudo.includes("product-photo-"))).toEqual([]);
+    });
+
+    test("the focus moves into the panel, stays out of the page behind, and goes back to the card", async ({
+      page,
+    }) => {
+      await page.goto(`${locale.path}/shop`);
+      const link = cardLink(page, locale.products, locale.product.title);
+      await link.focus();
+
+      await page.keyboard.press("Enter");
+
+      const dialog = panel(page, locale.product.title);
+      await expect(dialog).toBeVisible();
+      await expect.poll(() => dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+      // The page behind is inert: the keyboard never reaches it.
+      for (let step = 0; step < 6; step += 1) {
+        await page.keyboard.press("Tab");
+        const behind = await page.evaluate(() =>
+          Boolean(document.activeElement?.closest("main, header, footer")),
+        );
+        expect(behind).toBe(false);
+      }
+
+      await page.keyboard.press("Escape");
+
+      await expect(dialog).toHaveCount(0);
+      await expect(page).toHaveURL(shopUrl);
+      await expect(link).toBeFocused();
+    });
+
+    test("a click on the darkened page above the panel closes it", async ({ page, isMobile }) => {
+      test.skip(isMobile, "On a phone the panel fills the screen.");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${locale.path}/shop`);
+      await cardLink(page, locale.products, locale.product.title).click();
+      await expect(panel(page, locale.product.title)).toBeVisible();
+
+      await page.mouse.click(720, 10);
+
+      await expect(panel(page, locale.product.title)).toHaveCount(0);
+      await expect(page).toHaveURL(shopUrl);
+    });
+
+    test("on a wide screen the panel takes the full width and most of the height, the close button above it", async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, "On a phone the panel fills the screen.");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${locale.path}/shop`);
+      await cardLink(page, locale.products, locale.product.title).click();
+      const dialog = panel(page, locale.product.title);
+      await expect(dialog).toBeVisible();
+      await settled(dialog);
+
+      const box = (await dialog.boundingBox())!;
+      expect(box.width).toBeCloseTo(1440, -1);
+      expect(Math.abs(box.height - 900 * 0.88)).toBeLessThanOrEqual(2);
+      expect(Math.abs(box.y - (900 - box.height) / 2)).toBeLessThanOrEqual(2);
+      const close = (await dialog.getByRole("button", { name: locale.close }).boundingBox())!;
+      const body = (await dialog.locator("[data-panel-body]").boundingBox())!;
+      expect(close.y + close.height).toBeLessThanOrEqual(body.y);
+    });
+
+    test("on a phone the panel fills the screen, the close button over it", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(`${locale.path}/shop`);
+      await cardLink(page, locale.products, locale.product.title).click();
+      const dialog = panel(page, locale.product.title);
+      await expect(dialog).toBeVisible();
+      await settled(dialog);
+
+      const box = (await dialog.boundingBox())!;
+      expect([box.x, box.y, box.width, box.height].map(Math.round)).toEqual([0, 0, 320, 640]);
+      await expect(dialog.getByRole("button", { name: locale.close })).toBeInViewport();
+      const overflow = await dialog
+        .locator("[data-panel-body]")
+        .evaluate((body) => body.scrollWidth - body.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test("under reduced motion nothing moves", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await countViewTransitions(page);
+      await page.goto(`${locale.path}/shop`);
+
+      await cardLink(page, locale.products, locale.product.title).click();
+
+      const dialog = panel(page, locale.product.title);
+      await expect(dialog).toBeVisible();
+      for (const { duration } of await animated(page)) expect(duration).toBeLessThanOrEqual(1);
+      const own = await dialog.evaluate((element) =>
+        element.getAnimations().map((animation) => Number(animation.effect?.getComputedTiming().duration)),
+      );
+      for (const duration of own) expect(duration).toBeLessThanOrEqual(1);
     });
   });
 

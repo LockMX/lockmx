@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T3 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T4 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -303,6 +303,7 @@ Added by this spec:
   - The card's photo grows into the first photo of the panel and back (`ViewTransition`), with a transition type of its own so the page crossfade of spec 006 does not play.
   - Whether this extends `components/ui/surfaces/dialog.tsx` (sizes `sm` to `lg`) or is a site component on the native element is decided by reading it. Decided in the task notes.
   - The owner confirmed on 2026-11-27 that the photo going back into the card on close is wanted. It is the case that crashed WebKit in T1 (T1 notes), so it is the first slice of T4, tried on WebKit before the rest. If it still crashes, the trade-off goes back to the owner.
+  - Decided by the owner on 2026-11-27, after the first slice (T4 notes): the photo grows from the card into the panel outside the Safari engine (Chrome, Edge, Brave, Firefox, Android). In the Safari engine, which every browser on the iPhone uses, the panel opens with a simple animation. The photo does not go back into the card on close, in any browser.
 - Planned files: `components/site/product-panel.tsx`, the intercepting page, `styles/tokens.css` (durations, if new), `app/globals.css` (reduced motion of the new transition), their tests, `e2e/product-page.spec.ts`.
 - Acceptance criteria:
   - focus moves into the panel and back to the card on close;
@@ -311,6 +312,22 @@ Added by this spec:
   - the morph does not run without browser support, and the panel still opens.
 - Tests: unit tests for the ways of closing and the labels. End-to-end: focus, Escape, a backdrop click, back, reduced motion, the 320 px layout.
 - Commit: `feat: open products in a panel over the page`
+- Notes (2026-11-27):
+  - First slice, the morph, tried in Chromium, Playwright's WebKit (desktop and the iPhone project, on Windows) and Firefox:
+    - opening morphs the card's photo into the panel's first photo in all of them;
+    - closing never morphs, in any browser. Back, and the close button through `router.back()`, are history navigations, and React renders an update made in a `popstate` event at once, never in a view transition (`shouldAttemptEagerTransition` in the bundled `react-dom`);
+    - in WebKit, once the photo had morphed in, closing the panel crashed the browser in most runs (back, Escape, the backdrop, `history.go(-2)`), although no view transition ran on close. With only one side named, or neither, it did not crash. A panel outside the top layer (`show()`) stopped the crash on close, but one run in three still crashed on opening.
+  - Decided by the owner (Decisions, under T4): the morph is left out in the Safari engine (`lib/site/browser-engine.ts`, the user agent read as MDN describes it). There the panel rises in. Real Safari was not tested: the owner has no Apple device.
+  - The panel is a site component on the native `<dialog>` (`showModal()`), not the `Dialog` primitive: the primitive's header and sizes are those of a short dialog, and the panel's close button sits above it on a wide screen. Every way of closing calls `router.back()`. The dialog opens in a layout effect, which React runs before it measures the view transition, so the panel's photo is captured. The panel goes away with the navigation, not with `close()`, so it gives the focus back to what opened it once it is gone.
+  - The panel shows the product view, its first photo named for the morph. A product name is one at a time in the page, so a card gives its name up while its product is open. Which product is open comes from the slot's segments (`open-product.tsx`), not the address: the address of a navigation can change a commit before the panel arrives, and then the two halves of the pair are in different commits and do not morph.
+  - A card takes its name only from the frame after it appears (`useSettled`). Named on arrival, the card of a product on a new page paired with the same product's card on the page left (the shop and the featured products of the home page) and flew across. A transition type on the card's link (`Link` `transitionTypes`, `share` keyed by it) was tried first: Next.js 16.3.6 lost the type on some navigations, in Chromium and Firefox alike, and the morph did not play. The end-to-end tests check the morph on opening and that a change of page flies no card.
+  - A card is wrapped for the morph only where the photo can morph: a change of wrapper remounts its photo, and in WebKit the wrapper that came a frame after the page made a hover test of the footer fail one run in fifteen.
+  - The `ProductCard` primitive takes `wrapImage`, a function that wraps its image box, so the morph stays in the site component. The price helper moved to `product-price.ts`, because `product-summary-card.tsx` became a client component.
+  - The panel scrolls on its own: in it `--header-height` is 0, so the buying column sticks to the panel's top (`top-header` is written as `top: var(--header-height)`).
+  - The not-found panel shows `NotFoundView`. The panel has its own `h1`, so the page's heading is looked for in `main` by the tests of T1.
+  - Reduced motion: the global rule already stops the view transition pseudo-elements and the rise.
+  - The phone's buying bar fixed at the bottom comes with the buying controls (T8), which it holds.
+  - Visual check at 320, 768, 1024 and 1440 px on the example and on the store's "LockMX Pit Station": no sideways scroll in the panel.
 
 ### T5. Photo viewer
 - Description:

@@ -5,10 +5,13 @@
 // the `(marketing)` group nor the `@modal` slot is one: the product page is on
 // the same level as this slot.
 import { notFound } from "next/navigation";
+import { productPhotoTransitionName } from "@/components/site/product-photo-transition";
 import { ProductPanel } from "@/components/site/product-panel";
+import { ProductView } from "@/components/site/product-view";
+import { htmlLang } from "@/lib/i18n/config";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
 import { getMessages } from "@/server/i18n/messages";
-import { getProduct } from "@/server/shop/product-page";
+import { getProduct, productViewLabels } from "@/server/shop/product-page";
 
 type ProductPanelPageProps = {
   params: Promise<{ handle: string }>;
@@ -21,5 +24,14 @@ export default async function ProductPanelPage({ params }: ProductPanelPageProps
   if (!product) notFound();
   const { shop } = await getMessages(locale);
 
-  return <ProductPanel title={product.title} closeLabel={shop.panel.close} />;
+  return (
+    <ProductPanel title={product.title} closeLabel={shop.panel.close}>
+      <ProductView
+        product={product}
+        priceLocale={htmlLang[locale]}
+        labels={productViewLabels(shop)}
+        photoTransitionName={productPhotoTransitionName(product.handle)}
+      />
+    </ProductPanel>
+  );
 }

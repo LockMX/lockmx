@@ -3,6 +3,7 @@
 // parallel-routes.md, "Modals": the `modal` slot holds the product panel
 // (spec 007), rendered beside the page.
 import { ErrorMessagesProvider } from "@/components/site/error-messages";
+import { OpenProductProvider } from "@/components/site/open-product";
 import { PageTransition } from "@/components/site/page-transition";
 import { SectionFocus } from "@/components/site/section-focus";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -71,7 +72,10 @@ export default async function MarketingLayout({ children, modal }: MarketingLayo
       {/* Focusable only so the skip link can move the focus here; it is not a tab stop. */}
       <main id={MAIN_ID} tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <ErrorMessagesProvider messages={{ ...error, homeHref }}>
-          <PageTransition>{children}</PageTransition>
+          {/* The cards of the page learn which product the panel shows. */}
+          <OpenProductProvider>
+            <PageTransition>{children}</PageTransition>
+          </OpenProductProvider>
         </ErrorMessagesProvider>
       </main>
       <SiteFooter
