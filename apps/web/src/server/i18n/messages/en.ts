@@ -122,6 +122,33 @@ export const en: Messages = {
       title: "Cart",
       empty: "Your cart is empty.",
       action: "Go to the shop",
+      lines: "Items in the cart",
+      quantity: "Quantity",
+      decrease: "Decrease the quantity",
+      increase: "Increase the quantity",
+      remove: "Remove",
+      subtotal: "Subtotal",
+      total: "Estimated total",
+      settledAtCheckout: "Tax and shipping are worked out at checkout.",
+      checkout: "Check out",
+      warnings: {
+        "not-enough-stock": "An item does not have enough stock: its quantity was changed.",
+        "out-of-stock": "An item sold out and was taken out.",
+        "unavailable-here": "An item is not available for Portugal.",
+        other: "The shop changed the cart.",
+      },
+      failures: {
+        "not-found": "The cart expired.",
+        "invalid-item": "This item could not be changed.",
+        "too-many": "You can have at most 10 of each product.",
+        unavailable: "The shop could not be reached. Please try again.",
+      },
+      // Where "Check out" leads while the store is not connected.
+      exampleCheckout: {
+        title: "Example checkout",
+        text: "This cart is an example: the shop is not connected yet, so no order is placed.",
+        back: "Back to the cart",
+      },
     },
     featured: {
       eyebrow: "Picked for you",

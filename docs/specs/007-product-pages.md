@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T8 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T9 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -460,6 +460,14 @@ Added by this spec:
   - the public pages stay static in the build output.
 - Tests: unit tests for the view with and without lines and warnings. End-to-end on the example cart: change, remove, empty, count, both locales; the build output for static pages.
 - Commit: `feat: add the cart page and the header count`
+- Notes (2026-11-27):
+  - The header's count came with T8, whose acceptance asked for it (T8 notes). This task adds the cart page and the page of the example checkout.
+  - `cart-view.tsx` shows the cart the server read, then each cart the actions answer with: the totals are never worked out in the browser. A quantity typed in the field is sent 400 ms after the last change, since the stepper reports each valid key (`../design/components.md`).
+  - The totals are Shopify's subtotal and estimated total (`CartCost` has no tax field that is not deprecated, T6 notes), with "Os impostos e o envio são calculados no checkout." until there is a source for shipping (open point 4).
+  - Without the store, "Finalizar compra" leads to `/<lang>/cart/example-checkout`, marked "Exemplo", with `noindex` and out of the sitemap.
+  - `/cart` is now rendered per request, since it reads the cookie. The build output on 2026-11-27 kept every public page prerendered (`/pt`, `/en`, the modular system, contact, the policies); an end-to-end test reads `.next/prerender-manifest.json` for it.
+  - Playwright's WebKit on Windows reports every cookie as `SameSite=None`, so the end-to-end test reads the cookie's attributes in the `Set-Cookie` of the answer that sets it.
+  - Visual check at 320, 768, 1024 and 1440 px with two lines: no sideways scroll.
 
 ### T10. Quote for a vehicle not made yet
 - Description:
