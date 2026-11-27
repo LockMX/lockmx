@@ -83,6 +83,7 @@ Quick and mechanical, with one signature: the slant locks into place (spec 006, 
 - `--duration-lock` (360 ms) with `--ease-lock`, a short overshoot, for the corner brackets that lock onto a card (`lock-brackets`) and the arrow of a large card; the image zoom stays at `--duration-slow`. It is the only overshoot of the site. On a device without hover a tapped card plays it before its link is followed (`ActivateOnTap`).
 - `--duration-page` (240 ms) for the crossfade between pages (`PageTransition`); a change of query only does not animate.
 - `--duration-slow` with `--ease-out` for the product panel (spec 007, T4): the card's photo morphs into the panel's first photo (`::view-transition-group(.morph)`); in the Safari engine, where the morph is left out, the panel rises in (`panel-rise`). Closing it does not animate.
+- The same morph for the photo viewer (spec 007, T5): a mosaic photo grows into the viewer and, on close, the photo shown goes back into the mosaic; not in the Safari engine. `--duration-fade` with `--ease-out` for the magnifier, which scales a photo two times under the pointer on a device that hovers.
 - Fades, slides, scale and the lock-in only: no shake, no bounce, nothing that moves while the page scrolls. `globals.css` removes transitions, animations and their delays when the reader asks for reduced motion.
 
 ## Stacking

@@ -95,8 +95,19 @@ describe("exampleProduct", () => {
     ).toBe(true);
   });
 
-  // The photos are the neutral placeholder.
-  test("no example has photos", () => {
-    expect(details("pt").every((detail) => detail.images.length === 0)).toBe(true);
+  // One example has neutral example photos, so the photo viewer can be seen
+  // (spec 007, T5); the others keep the placeholder.
+  test("only the helmet support has photos, all neutral example files, and its card shows the first", () => {
+    const withPhotos = details("pt").filter((detail) => detail.images.length > 0);
+
+    expect(withPhotos.map((detail) => detail.handle)).toEqual(["example-helmet-support"]);
+    const [helmet] = withPhotos;
+    expect(helmet.images.length).toBeGreaterThan(1);
+    expect(helmet.images.every((image) => /^\/examples\/photo-\d+\.svg$/.test(image.url))).toBe(true);
+    expect(helmet.image).toEqual(helmet.images[0]);
+  });
+
+  test("an example photo has no alternative text of its own: the page names it", () => {
+    expect(details("pt").flatMap((detail) => detail.images).every((image) => image.altText === undefined)).toBe(true);
   });
 });

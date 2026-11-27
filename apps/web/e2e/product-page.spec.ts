@@ -27,6 +27,14 @@ const locales = [
       specification: ["Peso", "1,2 kg"],
       metaDescription: "Suporte de exemplo para guardar dois capacetes na carrinha.",
     },
+    viewer: {
+      name: "Fotografias de Suporte de exemplo para capacetes",
+      enlarge: "Ver em grande: Suporte de exemplo para capacetes, fotografia {index} de 4",
+      counter: "{index} de 4",
+      next: "Fotografia seguinte",
+      thumbnails: "Miniaturas",
+      close: "Fechar",
+    },
   },
   {
     path: "/en",
@@ -50,6 +58,14 @@ const locales = [
       specifications: "Specifications",
       specification: ["Weight", "1,2 kg"],
       metaDescription: "Example support to keep two helmets in the van.",
+    },
+    viewer: {
+      name: "Photos of Example helmet support",
+      enlarge: "View larger: Example helmet support, photo {index} of 4",
+      counter: "{index} of 4",
+      next: "Next photo",
+      thumbnails: "Thumbnails",
+      close: "Close",
     },
   },
 ];
@@ -496,7 +512,7 @@ for (const locale of locales) {
       levels.slice(1).forEach((level, index) => expect(level - levels[index]!).toBeLessThanOrEqual(1));
     });
 
-    // The example has no photos: the mosaic is made as tall as a real one.
+    // The mosaic is made as tall as one with many photos.
     test("the buying column stays below the header while the photos scroll, then moves up", async ({
       page,
       isMobile,
@@ -534,5 +550,144 @@ for (const locale of locales) {
         expect(overflow).toBeLessThanOrEqual(0);
       });
     }
+  });
+
+  // The photo viewer (spec 007, T5), on the example with photos.
+  test.describe(`${locale.path} photo viewer`, () => {
+    const helmet = locale.featuredProduct;
+    const helmetAddress = `${locale.path}/products/${helmet.handle}`;
+    const at = (template: string, index: number) => template.replace("{index}", String(index));
+
+    function photo(page: Page | Locator, index: number): Locator {
+      return page.getByRole("button", { name: at(locale.viewer.enlarge, index), exact: true });
+    }
+
+    function viewer(page: Page): Locator {
+      return page.getByRole("dialog", { name: locale.viewer.name });
+    }
+
+    function thumbnails(page: Page): Locator {
+      return viewer(page).getByRole("group", { name: locale.viewer.thumbnails }).getByRole("button");
+    }
+
+    test("opens at the photo clicked, moves between the photos, and closes back onto the photo shown", async ({
+      page,
+    }) => {
+      await page.goto(helmetAddress);
+
+      await photo(page, 2).click();
+
+      const dialog = viewer(page);
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByText(at(locale.viewer.counter, 2), { exact: true })).toBeVisible();
+      await dialog.getByRole("button", { name: locale.viewer.next }).click();
+      await expect(dialog.getByText(at(locale.viewer.counter, 3), { exact: true })).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowRight");
+      await expect(dialog.getByText(at(locale.viewer.counter, 1), { exact: true })).toBeVisible();
+      await thumbnails(page).nth(3).click();
+      await expect(dialog.getByText(at(locale.viewer.counter, 4), { exact: true })).toBeVisible();
+      await expect(thumbnails(page).nth(3)).toHaveAttribute("aria-current", "true");
+      await expect(thumbnails(page).nth(0)).not.toHaveAttribute("aria-current");
+
+      await page.keyboard.press("Escape");
+
+      await expect(dialog).toHaveCount(0);
+      await expect(photo(page, 4)).toBeFocused();
+    });
+
+    test("in the product panel, opened by keyboard, Escape closes only the viewer", async ({ page }) => {
+      await page.goto(`${locale.path}/shop`);
+      await cardLink(page, locale.products, helmet.title).click();
+      const productPanel = panel(page, helmet.title);
+      await expect(productPanel).toBeVisible();
+
+      await photo(productPanel, 1).focus();
+      await page.keyboard.press("Enter");
+      await expect(viewer(page)).toBeVisible();
+      await page.keyboard.press("Escape");
+
+      await expect(viewer(page)).toHaveCount(0);
+      await expect(productPanel).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`${helmetAddress}$`));
+      await expect(photo(productPanel, 1)).toBeFocused();
+
+      // A second Escape closes the panel.
+      await page.keyboard.press("Escape");
+      await expect(productPanel).toHaveCount(0);
+    });
+
+    test("in the product panel, the close button closes only the viewer", async ({ page }) => {
+      await page.goto(`${locale.path}/shop`);
+      await cardLink(page, locale.products, helmet.title).click();
+      const productPanel = panel(page, helmet.title);
+      await photo(productPanel, 2).click();
+
+      await viewer(page).getByRole("button", { name: locale.viewer.close }).click();
+
+      await expect(viewer(page)).toHaveCount(0);
+      await expect(productPanel).toBeVisible();
+    });
+
+    test("at 320 px the thumbnails are a row under the photo, with no sideways scroll of the page", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(helmetAddress);
+      await photo(page, 1).click();
+      await expect(viewer(page)).toBeVisible();
+
+      const boxes = await Promise.all((await thumbnails(page).all()).map((each) => each.boundingBox()));
+      const large = (await viewer(page).locator("[data-viewer-photo]").boundingBox())!;
+      for (const box of boxes) {
+        expect(Math.round(box!.y)).toBe(Math.round(boxes[0]!.y));
+        expect(box!.y).toBeGreaterThanOrEqual(large.y + large.height);
+      }
+      const dialog = (await viewer(page).boundingBox())!;
+      expect([dialog.x, dialog.y, dialog.width, dialog.height].map(Math.round)).toEqual([0, 0, 320, 640]);
+    });
+
+    test("on a wide screen the thumbnails are a column on the left", async ({ page, isMobile }) => {
+      test.skip(isMobile, "A phone shows the row.");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(helmetAddress);
+      await photo(page, 1).click();
+      await expect(viewer(page)).toBeVisible();
+
+      const boxes = await Promise.all((await thumbnails(page).all()).map((each) => each.boundingBox()));
+      const large = (await viewer(page).locator("[data-viewer-photo]").boundingBox())!;
+      for (const box of boxes) {
+        expect(Math.round(box!.x)).toBe(Math.round(boxes[0]!.x));
+        expect(box!.x + box!.width).toBeLessThanOrEqual(large.x);
+      }
+    });
+
+    // As the panel (T4): no morph in the Safari engine.
+    test("the photo grows into the viewer and back, outside the Safari engine", async ({ page, browserName }) => {
+      await countViewTransitions(page);
+      await page.goto(helmetAddress);
+      const supported = await page.evaluate(() => "startViewTransition" in document);
+      const morphs = async () =>
+        (await animated(page)).filter((each) => /^::view-transition-group\(product-viewer-/.test(each.pseudo)).length;
+
+      await photo(page, 1).click();
+      await expect(viewer(page)).toBeVisible();
+      if (browserName !== "webkit" && supported) await expect.poll(morphs).toBe(1);
+
+      await page.keyboard.press("Escape");
+      await expect(viewer(page)).toHaveCount(0);
+      if (browserName !== "webkit" && supported) await expect.poll(morphs).toBe(2);
+      if (browserName === "webkit") expect(await morphs()).toBe(0);
+    });
+
+    test("magnifies a photo under the pointer, only on a device that hovers", async ({ page }) => {
+      await page.goto(helmetAddress);
+      const hovers = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+      const magnified = photo(page, 1).locator("[data-magnified]");
+
+      await photo(page, 1).hover();
+
+      await expect
+        .poll(() => magnified.evaluate((element) => getComputedStyle(element).scale))
+        .toBe(hovers ? "2" : "none");
+    });
   });
 }

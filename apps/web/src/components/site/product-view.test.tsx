@@ -19,6 +19,15 @@ const labels: ProductViewLabels = {
   specifications: "Especificações",
   photos: "Fotografias",
   photo: "{title}, fotografia {index} de {total}",
+  enlarge: "Ver em grande: {photo}",
+  viewer: {
+    name: "Fotografias de {title}",
+    counter: "{index} de {total}",
+    previous: "Fotografia anterior",
+    next: "Fotografia seguinte",
+    thumbnails: "Miniaturas",
+    close: "Fechar",
+  },
 };
 
 function variant(overrides: Partial<ProductVariant> = {}): ProductVariant {

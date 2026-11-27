@@ -176,6 +176,16 @@ export const en: Messages = {
       photos: "Photos",
       // A photo without its own description.
       photo: "{title}, photo {index} of {total}",
+      // The photos opened large (T5). {photo} is the name of a photo.
+      enlarge: "View larger: {photo}",
+      viewer: {
+        name: "Photos of {title}",
+        counter: "{index} of {total}",
+        previous: "Previous photo",
+        next: "Next photo",
+        thumbnails: "Thumbnails",
+        close: "Close",
+      },
     },
     search: {
       label: "Search products",
