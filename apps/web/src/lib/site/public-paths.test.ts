@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   buildSitemap,
+  exampleCheckoutPath,
   localizedPath,
   productPath,
   publicPaths,
@@ -77,5 +78,13 @@ describe("buildSitemap", () => {
         `https://lockmx.com${localizedPath("en", path)}`,
       ]),
     );
+  });
+});
+
+// Spec 007, T7: where the checkout of the example cart leads.
+describe("exampleCheckoutPath", () => {
+  test("is under the cart, and not a public page", () => {
+    expect(exampleCheckoutPath).toBe("/cart/example-checkout");
+    expect(publicPaths).not.toContain(exampleCheckoutPath);
   });
 });

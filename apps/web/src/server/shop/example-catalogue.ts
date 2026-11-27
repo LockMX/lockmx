@@ -328,3 +328,16 @@ export function exampleProduct(locale: Locale, handle: string): ProductDetail | 
     specifications: specificationsOf(example, locale),
   };
 }
+
+// The example variant of that id and its product, for the example cart
+// (spec 007, T7), which reads its prices here and never from the browser.
+export function exampleVariant(
+  locale: Locale,
+  variantId: string,
+): { product: ProductDetail; variant: ProductVariant } | undefined {
+  for (const example of EXAMPLES) {
+    const variant = variantsOf(example, locale).find((each) => each.id === variantId);
+    if (variant) return { product: exampleProduct(locale, example.handle)!, variant };
+  }
+  return undefined;
+}

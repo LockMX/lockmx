@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T6 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T7 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -404,6 +404,17 @@ Added by this spec:
   - the cookie has the attributes of decision 17.
 - Tests: unit tests for validation, the cookie, the example cart, an expired cart and the count route.
 - Commit: `feat: add cart actions and the cart cookie`
+- Notes (2026-11-27):
+  - Read 2026-11-27 (bundled Next.js docs): `02-guides/server-actions.md`, "Security" (an action is a POST anyone can send: validate input, constrain the return) and "A single response carries data and UI" (setting or deleting a cookie re-renders the current page); `04-functions/cookies.md` (cookies are set only in a Server Function or Route Handler; the options); `04-functions/redirect.md`; `01-getting-started/15-route-handlers.md` (a Route Handler is not cached by default).
+  - The actions take the page's language as an argument, checked against the site's: root parameters are read only in Server Components (`next-root-params.md`).
+  - Input: a Shopify variant id (`gid://shopify/ProductVariant/<digits>`), or an example one without the store; a line id (`gid://shopify/CartLine/…`, bounded and without spaces: the documentation does not give the shape after the type); a whole quantity from 1 to 10. Anything else is refused before any call to Shopify. No action takes a price, a total or a stock state.
+  - A line never goes past 10: before adding, the action reads the cart and refuses an addition that would. This costs one read per addition.
+  - The cookie is written only when the cart it names changes (a new cart, or the example lines), since setting it re-renders the page. With the store, an addition to an existing cart leaves it as it is.
+  - An expired or unknown cart (`not-found`): an addition starts a new cart; a change or a removal forgets the cookie and says so.
+  - The example cart keeps `example:<variant>*<quantity>.…` in the same cookie. A value this site did not write, or one of the other kind (the store connected or disconnected since), is no cart.
+  - `GET /api/cart/count` answers `{ count }` with `Cache-Control: no-store`; 0 without a cart or when it cannot be read.
+  - The cart is the buyer's own and read per request (`current-cart.ts`), never cached.
+  - Without the store, "Finalizar compra" leads to `/<lang>/cart/example-checkout`, the page T9 adds.
 
 ### T8. Buying controls
 - Description:
