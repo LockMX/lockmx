@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { locales } from "@/lib/i18n/config";
 import type { ProductDetail } from "@/lib/shop/product";
 import { stockState } from "@/lib/shop/stock-state";
-import { exampleProduct, exampleProducts } from "@/server/shop/example-catalogue";
+import { exampleProduct, exampleProducts, exampleVariant } from "@/server/shop/example-catalogue";
 
 // The example products have details for their pages (spec 007, T2).
 function details(locale: (typeof locales)[number]): ProductDetail[] {
@@ -109,5 +109,20 @@ describe("exampleProduct", () => {
 
   test("an example photo has no alternative text of its own: the page names it", () => {
     expect(details("pt").flatMap((detail) => detail.images).every((image) => image.altText === undefined)).toBe(true);
+  });
+});
+
+// The example cart reads its prices here (spec 007, T7).
+describe("exampleVariant", () => {
+  test("finds every variant of every example, with its product", () => {
+    for (const detail of details("en")) {
+      for (const variant of detail.variants) {
+        expect(exampleVariant("en", variant.id)).toEqual({ product: detail, variant });
+      }
+    }
+  });
+
+  test("an id no example has is not found", () => {
+    expect(exampleVariant("pt", "example-99-variant-1")).toBeUndefined();
   });
 });

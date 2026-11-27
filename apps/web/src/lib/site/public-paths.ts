@@ -25,6 +25,10 @@ export const publicPaths: readonly string[] = [
 export const shopPath = "/shop";
 export const cartPath = "/cart";
 
+// Where "Finalizar compra" leads while the store is not connected: a page that
+// says the cart is an example (spec 007, T9). Not public: no sitemap entry.
+export const exampleCheckoutPath = `${cartPath}/example-checkout`;
+
 // The listing of one section of the shop: "tyres" gives "/shop/tyres".
 export function shopSectionPath(section: string): string {
   return `${shopPath}/${section}`;
