@@ -132,4 +132,4 @@ Changed during the prototype:
 
 ## Outcome
 
-Spec `../specs/007-product-pages.md` (draft, 2026-11-27).
+Spec `../specs/007-product-pages.md` (approved by the owner on 2026-11-27).
