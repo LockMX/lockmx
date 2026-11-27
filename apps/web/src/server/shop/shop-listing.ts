@@ -84,12 +84,3 @@ export async function getShopProducts(
     matchesAvailability(product, availability),
   );
 }
-
-// The product a page asks for by its handle, from the listing of the whole
-// shop. A first step: the product's own read replaces it (spec 007, T2).
-export async function findShopProduct(
-  locale: Locale,
-  handle: string,
-): Promise<ProductSummary | undefined> {
-  return (await getProducts(locale)).find((product) => product.handle === handle);
-}

@@ -3,7 +3,7 @@
 import { notFound } from "next/navigation";
 import { Section } from "@/components/site/sections/section";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
-import { findShopProduct } from "@/server/shop/shop-listing";
+import { getProduct } from "@/server/shop/product-page";
 
 type ProductPageProps = {
   params: Promise<{ handle: string }>;
@@ -14,7 +14,7 @@ type ProductPageProps = {
 // the shop does not have is not found.
 export default async function ProductPage({ params }: ProductPageProps) {
   const { handle } = await params;
-  const product = await findShopProduct(await getCurrentLocale(), handle);
+  const product = await getProduct(await getCurrentLocale(), handle);
   if (!product) notFound();
 
   return <Section id="product" level={1} eyebrow={product.productType} title={product.title} />;
