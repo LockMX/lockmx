@@ -1,0 +1,191 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
+import { ProductView, type ProductViewLabels } from "@/components/site/product-view";
+import type { ProductDetail, ProductVariant } from "@/lib/shop/product";
+
+const labels: ProductViewLabels = {
+  example: "Exemplo",
+  compareAt: "Antes",
+  current: "Agora",
+  from: "Desde",
+  sku: "Ref. {sku}",
+  stock: {
+    "in-stock": { title: "Pronto a enviar", line: "Em stock" },
+    "on-order": { title: "Sem stock de momento", line: "Disponível por encomenda" },
+    unavailable: { title: "Sem stock previsto", line: "Indisponível para compra" },
+  },
+  highlights: "Características principais",
+  description: "Descrição",
+  specifications: "Especificações",
+  photos: "Fotografias",
+  photo: "{title}, fotografia {index} de {total}",
+};
+
+function variant(overrides: Partial<ProductVariant> = {}): ProductVariant {
+  return {
+    id: "v1",
+    title: "Default Title",
+    sku: "LMX-CAB-3",
+    selectedOptions: [{ name: "Title", value: "Default Title" }],
+    price: { amountCents: 6599, currencyCode: "EUR" },
+    availableForSale: true,
+    currentlyNotInStock: false,
+    ...overrides,
+  };
+}
+
+function product(overrides: Partial<ProductDetail> = {}): ProductDetail {
+  return {
+    id: "p1",
+    handle: "cabide",
+    title: "Cabide modular",
+    productType: "Suporte",
+    price: { amountCents: 6599, currencyCode: "EUR" },
+    priceVaries: false,
+    availableForSale: true,
+    isExample: false,
+    images: [],
+    description: [{ kind: "paragraph", content: [{ kind: "text", text: "Um cabide com 3 ganchos." }] }],
+    options: [{ name: "Title", values: ["Default Title"] }],
+    variants: [variant()],
+    seo: {},
+    madeToMeasure: false,
+    highlights: ["Montagem sem furos", "Aço inox"],
+    specifications: [{ label: "Peso", value: "1,2 kg" }],
+    ...overrides,
+  };
+}
+
+function view(detail: ProductDetail, buying?: React.ReactNode) {
+  return render(<ProductView product={detail} priceLocale="pt-PT" labels={labels} buying={buying} />);
+}
+
+function column(): HTMLElement {
+  return document.querySelector<HTMLElement>("[data-product-buying]")!;
+}
+
+describe("ProductView, the buying column", () => {
+  test("shows the type, the SKU and the title as the page heading", () => {
+    view(product());
+
+    expect(screen.getByRole("heading", { level: 1, name: "Cabide modular" })).toBeTruthy();
+    expect(within(column()).getByText("Suporte")).toBeTruthy();
+    expect(within(column()).getByText("Ref. LMX-CAB-3")).toBeTruthy();
+  });
+
+  test("leaves out the SKU when the variant has none", () => {
+    view(product({ variants: [variant({ sku: undefined })] }));
+
+    expect(within(column()).queryByText(/Ref\./)).toBeNull();
+  });
+
+  test("shows the price, without 'Desde' when every variant costs the same", () => {
+    view(product());
+
+    expect(within(column()).getByText(/65,99/)).toBeTruthy();
+    expect(within(column()).queryByText("Desde")).toBeNull();
+  });
+
+  test("says 'Desde' before the lowest price when the variants do not all cost the same", () => {
+    view(product({ priceVaries: true }));
+
+    expect(within(column()).getByText("Desde")).toBeTruthy();
+  });
+
+  test("shows a reduced price with the price before it", () => {
+    view(product({ compareAtPrice: { amountCents: 7999, currencyCode: "EUR" } }));
+
+    expect(within(column()).getByText(/79,99/)).toBeTruthy();
+  });
+
+  test.each([
+    [{ availableForSale: true, currentlyNotInStock: false }, "Pronto a enviar"],
+    [{ availableForSale: true, currentlyNotInStock: true }, "Sem stock de momento"],
+    [{ availableForSale: false, currentlyNotInStock: false }, "Sem stock previsto"],
+  ])("shows the stock of the variant shown (%o)", (state, title) => {
+    view(product({ variants: [variant(state)], availableForSale: state.availableForSale }));
+
+    expect(within(column()).getByText(title)).toBeTruthy();
+  });
+
+  // Until the buyer chooses (T8), the first variant for sale.
+  test("shows the SKU and the stock of the first variant for sale", () => {
+    view(
+      product({
+        variants: [
+          variant({ id: "a", sku: "A", availableForSale: false }),
+          variant({ id: "b", sku: "B", currentlyNotInStock: true }),
+        ],
+      }),
+    );
+
+    expect(within(column()).getByText("Ref. B")).toBeTruthy();
+    expect(within(column()).getByText("Sem stock de momento")).toBeTruthy();
+  });
+
+  test("holds the buying controls it is given", () => {
+    view(product(), <button type="button">Adicionar</button>);
+
+    expect(within(column()).getByRole("button", { name: "Adicionar" })).toBeTruthy();
+  });
+
+  test("lists the key features", () => {
+    view(product());
+
+    const heading = within(column()).getByRole("heading", { level: 2, name: "Características principais" });
+    expect(heading).toBeTruthy();
+    expect(within(column()).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Montagem sem furos",
+      "Aço inox",
+    ]);
+  });
+
+  test("leaves out the key features when there are none", () => {
+    view(product({ highlights: [] }));
+
+    expect(screen.queryByRole("heading", { name: "Características principais" })).toBeNull();
+  });
+
+  test("marks an example product, and only an example", () => {
+    const { unmount } = view(product({ isExample: true }));
+    expect(within(column()).getByText("Exemplo")).toBeTruthy();
+    unmount();
+
+    view(product());
+    expect(screen.queryByText("Exemplo")).toBeNull();
+  });
+});
+
+describe("ProductView, the details", () => {
+  test("shows the description under its heading", () => {
+    view(product());
+
+    expect(screen.getByRole("heading", { level: 2, name: "Descrição" })).toBeTruthy();
+    expect(screen.getByText("Um cabide com 3 ganchos.")).toBeTruthy();
+  });
+
+  test("shows the specifications as a table named by its heading", () => {
+    view(product({ specifications: [{ label: "Peso", value: "1,2 kg" }, { label: "Material", value: "Aço" }] }));
+
+    const table = screen.getByRole("table", { name: "Especificações" });
+    expect(within(table).getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual(["Peso", "Material"]);
+    expect(within(table).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["1,2 kg", "Aço"]);
+  });
+
+  test("leaves out each block without content", () => {
+    view(product({ description: [], specifications: [] }));
+
+    expect(screen.queryByRole("heading", { name: "Descrição" })).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  test("the headings go from the title down, without a gap", () => {
+    const { container } = view(product());
+
+    const levels = [...container.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((heading) =>
+      Number(heading.tagName[1]),
+    );
+    expect(levels[0]).toBe(1);
+    levels.slice(1).forEach((level, index) => expect(level - levels[index]!).toBeLessThanOrEqual(1));
+  });
+});

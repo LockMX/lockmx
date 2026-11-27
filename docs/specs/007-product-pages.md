@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 and T2 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T3 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -278,6 +278,18 @@ Added by this spec:
   - no sideways scroll at 320 px.
 - Tests: unit tests for each block, with and without content, and each stock state. End-to-end: the page in both locales, the fixed column at 1440 px (its position before and after scrolling the mosaic), metadata.
 - Commit: `feat: add the product view`
+- Notes (2026-11-27):
+  - The view is `product-view.tsx`, with `product-gallery-mosaic.tsx`, `stock-status.tsx` and `product-description.tsx` (the description's blocks, decision 13). The page renders it; the panel is still the bare dialog until T4.
+  - No `Section` around the view: its eyebrow and title would repeat the column's type and title. The view has the page's container and its own `h1`; the column's headings and the details' are `h2`, a heading of the merchant is `h3`.
+  - The column shows the SKU and the stock of one variant until the buyer chooses (T8): the first for sale, or else the first (`lib/shop/variants.ts`). With "Desde" it may not be the cheapest.
+  - "Desde" is text before `Price`, which has no prefix. The price is the card's (`summaryPrice`, from `product-summary-card.tsx`).
+  - Stock texts: green is the spec's ("Pronto a enviar" over "Em stock"). Amber ("Sem stock de momento" over "Disponível por encomenda") and red ("Sem stock previsto" over "Indisponível para compra") are proposals that promise no date, for the owner to confirm (open point 2).
+  - Payment and warranty are absent, not placeholders (decision 15): payment waits for T8 and open point 3, warranty for open point 8.
+  - The photos slide sideways in a `ScrollRegion`, now exported by `components/ui`. A photo without alternative text is named "{title}, fotografia {index} de {total}". The first photo is preloaded (`preload`; `priority` is deprecated in Next.js 16, bundled `image.md`).
+  - The examples keep one placeholder: several placeholder photos would need an image file with the token colours written by hand. The end-to-end test makes the mosaic as tall as a real one to check the fixed column. The layout with photos was checked against the store's "LockMX Pit Station" (two photos, 2026-11-27, read only); it shows 0,00 € and "Sem stock previsto" because the store has it at 0.0 and not for sale.
+  - The column's top is the header's height (`top-header`), so it sits 1 px under the header's border.
+  - Metadata: the store's SEO fields, or the title and the first 160 characters of the description, cut at a word (`productMetadata`), or the site's description. The metadata of the intercepting page is not applied on a navigation in the site (Next.js 16.3.6, checked end to end; the bundled docs say nothing about it), so the panel keeps the title of the page under it, and the panel route exports none.
+  - Visual check at 320, 768, 1024 and 1440 px on the example and on the store's product: no sideways scroll.
 
 ### T4. The product panel
 - Description: the intercepting page wraps the product view in a panel.

@@ -16,6 +16,17 @@ const locales = [
     home: "Voltar ao início",
     product: { handle: "example-rear-tyre", title: "Pneu traseiro de exemplo" },
     featuredProduct: { handle: "example-helmet-support", title: "Suporte de exemplo para capacetes" },
+    view: {
+      type: "Sistema modular",
+      example: "Exemplo",
+      stock: "Pronto a enviar",
+      highlights: "Características principais",
+      highlight: "Encaixa no sistema modular",
+      description: "Descrição",
+      specifications: "Especificações",
+      specification: ["Peso", "1,2 kg"],
+      metaDescription: "Suporte de exemplo para guardar dois capacetes na carrinha.",
+    },
   },
   {
     path: "/en",
@@ -29,6 +40,17 @@ const locales = [
     home: "Back to home",
     product: { handle: "example-rear-tyre", title: "Example rear tyre" },
     featuredProduct: { handle: "example-helmet-support", title: "Example helmet support" },
+    view: {
+      type: "Modular system",
+      example: "Example",
+      stock: "Ready to ship",
+      highlights: "Key features",
+      highlight: "Fits the modular system",
+      description: "Description",
+      specifications: "Specifications",
+      specification: ["Weight", "1,2 kg"],
+      metaDescription: "Example support to keep two helmets in the van.",
+    },
   },
 ];
 
@@ -251,5 +273,103 @@ for (const locale of locales) {
       expect(response?.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText([locale.notFound]);
     });
+  });
+
+  // The product view (spec 007, T3), on the example with every block.
+  test.describe(`${locale.path} product view`, () => {
+    const helmet = locale.featuredProduct;
+    const helmetAddress = `${locale.path}/products/${helmet.handle}`;
+
+    test("shows the buying column and the details of the product", async ({ page }) => {
+      await page.goto(helmetAddress);
+      const main = page.getByRole("main");
+
+      await expect(main.getByRole("heading", { level: 1 })).toHaveText([helmet.title]);
+      await expect(main.getByText(locale.view.type, { exact: true })).toBeVisible();
+      await expect(main.getByText(locale.view.example, { exact: true })).toBeVisible();
+      await expect(main.getByText(/89[.,]00/)).toBeVisible();
+      await expect(main.getByText(locale.view.stock)).toBeVisible();
+      await expect(main.getByRole("heading", { level: 2, name: locale.view.highlights })).toBeVisible();
+      await expect(main.getByText(locale.view.highlight)).toBeVisible();
+      await expect(main.getByRole("heading", { level: 2, name: locale.view.description })).toBeVisible();
+      const specifications = main.getByRole("table", { name: locale.view.specifications });
+      await expect(specifications.getByRole("row").first()).toHaveText(locale.view.specification.join(""));
+    });
+
+    test("names the page after the product, at its own address", async ({ page }) => {
+      await page.goto(helmetAddress);
+
+      await expect(page).toHaveTitle(`${helmet.title} | LockMX`);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        "content",
+        new RegExp(`^${locale.view.metaDescription}`),
+      );
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${helmetAddress}$`));
+    });
+
+    // The metadata of a page in a slot is not applied on a navigation in the
+    // site (T3 notes): the panel, a dialog named after the product, keeps the
+    // title of the page under it.
+    test("the panel keeps the title of the page under it, and back keeps it too", async ({ page }) => {
+      await page.goto(`${locale.path}/shop`);
+      await expect(page).toHaveTitle(`${locale.shop} | LockMX`);
+
+      await cardLink(page, locale.products, locale.product.title).click();
+      await expect(panel(page, locale.product.title)).toBeVisible();
+      await expect(page).toHaveTitle(`${locale.shop} | LockMX`);
+
+      await page.goBack();
+      await expect(panel(page, locale.product.title)).toHaveCount(0);
+      await expect(page).toHaveTitle(`${locale.shop} | LockMX`);
+    });
+
+    test("the headings go from the title down, without a gap", async ({ page }) => {
+      await page.goto(helmetAddress);
+
+      const levels = await page
+        .getByRole("main")
+        .evaluate((main) => [...main.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((each) => Number(each.tagName[1])));
+      expect(levels[0]).toBe(1);
+      levels.slice(1).forEach((level, index) => expect(level - levels[index]!).toBeLessThanOrEqual(1));
+    });
+
+    // The example has no photos: the mosaic is made as tall as a real one.
+    test("the buying column stays below the header while the photos scroll, then moves up", async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, "One column on a phone.");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(helmetAddress);
+      await page.locator("[data-photos]").evaluate((photos) => {
+        (photos as HTMLElement).style.minHeight = "2400px";
+      });
+      const column = page.locator("[data-product-buying]");
+      const header = await page.getByRole("banner").evaluate((banner) => banner.getBoundingClientRect().height);
+      const before = (await column.boundingBox())!.y;
+
+      await page.evaluate(() => window.scrollTo(0, 800));
+      // Its top is the header's height, under the header's border.
+      await expect.poll(async () => Math.abs((await column.boundingBox())!.y - header)).toBeLessThanOrEqual(1);
+      expect(before).toBeGreaterThan(header);
+
+      await page.evaluate(() => window.scrollTo(0, 3800));
+      await expect.poll(async () => (await column.boundingBox())!.y).toBeLessThan(header);
+    });
+
+    for (const width of [320, 768]) {
+      test(`is one column at ${width} px, the photos first, with no sideways scroll`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(helmetAddress);
+
+        const photos = (await page.locator("[data-photos]").boundingBox())!;
+        const column = (await page.locator("[data-product-buying]").boundingBox())!;
+        expect(column.y).toBeGreaterThanOrEqual(photos.y + photos.height);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+    }
   });
 }

@@ -166,6 +166,23 @@ export const pt = {
     panel: {
       close: "Fechar",
     },
+    // The product page and its panel (spec 007, T3).
+    productPage: {
+      // Before the price of a product whose variants do not all cost the same.
+      from: "Desde",
+      sku: "Ref. {sku}",
+      stock: {
+        "in-stock": { title: "Pronto a enviar", line: "Em stock" },
+        "on-order": { title: "Sem stock de momento", line: "Disponível por encomenda" },
+        unavailable: { title: "Sem stock previsto", line: "Indisponível para compra" },
+      },
+      highlights: "Características principais",
+      description: "Descrição",
+      specifications: "Especificações",
+      photos: "Fotografias",
+      // A photo without its own description.
+      photo: "{title}, fotografia {index} de {total}",
+    },
     search: {
       label: "Pesquisar produtos",
       submit: "Pesquisar",

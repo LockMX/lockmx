@@ -23,6 +23,7 @@ describe("components/ui entry point", () => {
       "ProductCard",
       "QuantityStepper",
       "Radio",
+      "ScrollRegion",
       "SearchBar",
       "Select",
       "Switch",
