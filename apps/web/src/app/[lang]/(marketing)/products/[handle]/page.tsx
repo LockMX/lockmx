@@ -3,10 +3,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductView } from "@/components/site/product-view";
-import { htmlLang } from "@/lib/i18n/config";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
 import { getMessages } from "@/server/i18n/messages";
-import { getProduct, productRouteMetadata, productViewLabels } from "@/server/shop/product-page";
+import { getProduct, productRouteMetadata, productViewProps } from "@/server/shop/product-page";
 
 type ProductPageProps = {
   params: Promise<{ handle: string }>;
@@ -27,11 +26,5 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (!product) notFound();
   const { shop } = await getMessages(locale);
 
-  return (
-    <ProductView
-      product={product}
-      priceLocale={htmlLang[locale]}
-      labels={productViewLabels(shop)}
-    />
-  );
+  return <ProductView product={product} {...await productViewProps(locale, shop)} />;
 }

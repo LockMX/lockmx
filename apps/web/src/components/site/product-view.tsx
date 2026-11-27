@@ -4,35 +4,27 @@ import {
   ProductGalleryMosaic,
   type ProductGalleryMosaicLabels,
 } from "@/components/site/product-gallery-mosaic";
-import { summaryPrice } from "@/components/site/product-price";
-import { StockStatus, type StockStatusLabels } from "@/components/site/stock-status";
-import { Badge, Price } from "@/components/ui";
+import { ProductBuy, type ProductBuyLabels } from "@/components/site/product-buy";
+import { Badge } from "@/components/ui";
+import type { Locale } from "@/lib/i18n/config";
 import type { ProductDetail, ProductSpecification } from "@/lib/shop/product";
-import { stockState } from "@/lib/shop/stock-state";
-import { shownVariant } from "@/lib/shop/variants";
 
-export type ProductViewLabels = ProductGalleryMosaicLabels & {
-  /** The mark on a product that is working data, not an offer. */
-  example: string;
-  compareAt: string;
-  current: string;
-  /** Before the lowest price when the variants do not all cost the same. */
-  from: string;
-  /** With `{sku}`. */
-  sku: string;
-  stock: StockStatusLabels;
-  highlights: string;
-  description: string;
-  specifications: string;
-};
+export type ProductViewLabels = ProductGalleryMosaicLabels &
+  ProductBuyLabels & {
+    highlights: string;
+    description: string;
+    specifications: string;
+  };
 
 type ProductViewProps = {
   product: ProductDetail;
+  locale: Locale;
   /** The locale amounts are written in, for example `pt-PT`. */
   priceLocale: string;
   labels: ProductViewLabels;
-  /** The buying controls (T8). */
-  buying?: React.ReactNode;
+  cartHref: string;
+  /** The names of the payment methods the store takes, when known (T8). */
+  payment?: readonly string[];
   /** In the panel: the name the first photo shares with the card (T4). */
   photoTransitionName?: string;
 };
@@ -83,12 +75,20 @@ function Specifications({ title, rows }: { title: string; rows: readonly Product
  * header while the photos scroll; then the details. One column below 1024 px.
  * Every block without content is left out.
  */
-export function ProductView({ product, priceLocale, labels, buying, photoTransitionName }: ProductViewProps) {
-  const variant = shownVariant(product.variants);
+export function ProductView({
+  product,
+  locale,
+  priceLocale,
+  labels,
+  cartHref,
+  payment,
+  photoTransitionName,
+}: ProductViewProps) {
   const hasDetails = product.description.length > 0 || product.specifications.length > 0;
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-16 px-gutter py-10 md:py-16">
+    // Room at the bottom below 1024 px for the phone's buying bar (T8).
+    <div className="mx-auto flex max-w-page flex-col gap-16 px-gutter pt-10 pb-32 md:pt-16 lg:pb-16">
       <div className="grid items-start gap-10 lg:grid-cols-[7fr_5fr] lg:gap-12">
         <ProductGalleryMosaic
           title={product.title}
@@ -100,11 +100,6 @@ export function ProductView({ product, priceLocale, labels, buying, photoTransit
           <div className="flex flex-col gap-3">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-tight font-bold tracking-eyebrow text-text-accent uppercase">
               <span>{product.productType}</span>
-              {variant?.sku && (
-                <span className="font-mono font-normal tracking-normal text-text-muted normal-case">
-                  {labels.sku.replace("{sku}", variant.sku)}
-                </span>
-              )}
               {product.isExample && (
                 <Badge tone="inverse" variant="solid">
                   {labels.example}
@@ -115,12 +110,14 @@ export function ProductView({ product, priceLocale, labels, buying, photoTransit
               {product.title}
             </h1>
           </div>
-          <p className="flex items-baseline gap-2">
-            {product.priceVaries && <span className="text-md text-text-muted">{labels.from}</span>}
-            <Price {...summaryPrice(product, priceLocale, labels)} size="lg" />
-          </p>
-          {variant && <StockStatus state={stockState(variant)} labels={labels.stock} />}
-          {buying}
+          <ProductBuy
+            product={product}
+            locale={locale}
+            priceLocale={priceLocale}
+            labels={labels}
+            cartHref={cartHref}
+            payment={payment}
+          />
           <Highlights title={labels.highlights} highlights={product.highlights} />
         </div>
       </div>

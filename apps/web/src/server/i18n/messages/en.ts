@@ -156,6 +156,18 @@ export const en: Messages = {
       compareAt: "Was",
       current: "Now",
     },
+    // Shopify's codes of the cards and wallets (Shop.paymentSettings), by name.
+    paymentMethods: {
+      VISA: "Visa",
+      MASTERCARD: "Mastercard",
+      AMERICAN_EXPRESS: "American Express",
+      DISCOVER: "Discover",
+      DINERS_CLUB: "Diners Club",
+      JCB: "JCB",
+      SHOPIFY_PAY: "Shop Pay",
+      APPLE_PAY: "Apple Pay",
+      GOOGLE_PAY: "Google Pay",
+    },
     // The product opened in a panel over the page (spec 007).
     panel: {
       close: "Close",
@@ -178,6 +190,30 @@ export const en: Messages = {
       photo: "{title}, photo {index} of {total}",
       // The photos opened large (T5). {photo} is the name of a photo.
       enlarge: "View larger: {photo}",
+      // The buying controls (T8).
+      buy: {
+        quantity: "Quantity",
+        decrease: "Decrease the quantity",
+        increase: "Increase the quantity",
+        add: "Add to cart",
+        added: "Added to cart",
+        viewCart: "View cart",
+        close: "Close",
+        notifications: "Notifications",
+        // {option} is the name of the choice, for example "Size".
+        choose: "Choose: {option}",
+        noCombination: "This combination does not exist.",
+        notForSale: "This option is not for sale.",
+        vehicle: "What is your vehicle?",
+        otherVehicle: "Another vehicle",
+        payment: "Payment",
+        failures: {
+          "not-found": "The cart expired. Please try again.",
+          "invalid-item": "This product cannot be added to the cart.",
+          "too-many": "You can have at most 10 of each product.",
+          unavailable: "The shop could not be reached. Please try again.",
+        },
+      },
       viewer: {
         name: "Photos of {title}",
         counter: "{index} of {total}",

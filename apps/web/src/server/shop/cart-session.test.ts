@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
   CART_COOKIE,
   CART_COOKIE_OPTIONS,
+  cartCookieOptions,
   decodeCartSession,
   forgetCart,
   readCartSession,
@@ -21,6 +22,7 @@ vi.mock("next/headers", () => ({
     set: store.set,
     delete: store.delete,
   }),
+  headers: async () => new Headers({ host: "lockmx.com" }),
 }));
 
 const CART_ID = "gid://shopify/Cart/Z2NwLWV1cm9wZS13ZXN0NDowMUhT?key=4f3c2b1a0d9e8f7a";
@@ -41,6 +43,15 @@ describe("the cart cookie", () => {
       path: "/",
       maxAge: 2_592_000,
     });
+  });
+
+  test("is Secure on every address but a request to localhost itself", () => {
+    expect(cartCookieOptions("lockmx.com")).toEqual(CART_COOKIE_OPTIONS);
+    expect(cartCookieOptions("www.lockmx.com")).toEqual(CART_COOKIE_OPTIONS);
+    expect(cartCookieOptions(null)).toEqual(CART_COOKIE_OPTIONS);
+    expect(cartCookieOptions("localhost.lockmx.com")).toEqual(CART_COOKIE_OPTIONS);
+    expect(cartCookieOptions("localhost:3000")).toEqual({ ...CART_COOKIE_OPTIONS, secure: false });
+    expect(cartCookieOptions("127.0.0.1:3000")).toEqual({ ...CART_COOKIE_OPTIONS, secure: false });
   });
 
   test("holds only the cart id", async () => {

@@ -35,6 +35,17 @@ const locales = [
       thumbnails: "Miniaturas",
       close: "Fechar",
     },
+    buy: {
+      cart: "Carrinho",
+      add: "Adicionar ao carrinho",
+      increase: "Aumentar a quantidade",
+      quantity: "Quantidade",
+      added: "Adicionado ao carrinho",
+      viewCart: "Ver carrinho",
+      chooseSize: "Escolhe: Medida",
+      onOrderSize: "80/100-21",
+      notForSale: "Esta opção não está à venda.",
+    },
   },
   {
     path: "/en",
@@ -66,6 +77,17 @@ const locales = [
       next: "Next photo",
       thumbnails: "Thumbnails",
       close: "Close",
+    },
+    buy: {
+      cart: "Cart",
+      add: "Add to cart",
+      increase: "Increase the quantity",
+      quantity: "Quantity",
+      added: "Added to cart",
+      viewCart: "View cart",
+      chooseSize: "Choose: Size",
+      onOrderSize: "80/100-21",
+      notForSale: "This option is not for sale.",
     },
   },
 ];
@@ -466,7 +488,7 @@ for (const locale of locales) {
       await expect(main.getByRole("heading", { level: 1 })).toHaveText([helmet.title]);
       await expect(main.getByText(locale.view.type, { exact: true })).toBeVisible();
       await expect(main.getByText(locale.view.example, { exact: true })).toBeVisible();
-      await expect(main.getByText(/89[.,]00/)).toBeVisible();
+      await expect(main.getByText(/89[.,]00/).first()).toBeVisible();
       await expect(main.getByText(locale.view.stock)).toBeVisible();
       await expect(main.getByRole("heading", { level: 2, name: locale.view.highlights })).toBeVisible();
       await expect(main.getByText(locale.view.highlight)).toBeVisible();
@@ -688,6 +710,111 @@ for (const locale of locales) {
       await expect
         .poll(() => magnified.evaluate((element) => getComputedStyle(element).scale))
         .toBe(hovers ? "2" : "none");
+    });
+  });
+
+  // The buying controls (spec 007, T8), on the example cart.
+  test.describe(`${locale.path} buying controls`, () => {
+    const helmet = locale.featuredProduct;
+    const helmetAddress = `${locale.path}/products/${helmet.handle}`;
+    const tyreAddress = `${locale.path}/products/example-front-tyre`;
+
+    function cartButton(page: Page): Locator {
+      return page.getByRole("banner").getByRole("link", { name: new RegExp(`^${locale.buy.cart}`) });
+    }
+
+    function addButton(page: Page | Locator): Locator {
+      return page.getByRole("button", { name: locale.buy.add }).filter({ visible: true }).first();
+    }
+
+    test("adds to the cart, says so with a way to the cart, and the header counts it without a reload", async ({
+      page,
+    }) => {
+      await page.goto(helmetAddress);
+      await markPage(page);
+      await expect(cartButton(page)).toHaveAccessibleName(locale.buy.cart);
+
+      await page.getByRole("button", { name: locale.buy.increase }).click();
+      await addButton(page).click();
+
+      const toast = page.getByRole("status").filter({ hasText: locale.buy.added });
+      await expect(toast).toBeVisible();
+      await expect(toast.getByRole("link", { name: locale.buy.viewCart })).toHaveAttribute("href", `${locale.path}/cart`);
+      await expect(cartButton(page)).toHaveAccessibleName(`${locale.buy.cart} 2`);
+      expect(await pageWasKept(page)).toBe(true);
+
+      // The count is read again on a new page.
+      await page.goto(`${locale.path}/shop`);
+      await expect(cartButton(page)).toHaveAccessibleName(`${locale.buy.cart} 2`);
+    });
+
+    test("in the product panel, adds without leaving it", async ({ page }) => {
+      await page.goto(`${locale.path}/shop`);
+      await cardLink(page, locale.products, helmet.title).click();
+      const productPanel = panel(page, helmet.title);
+
+      await addButton(productPanel).click();
+
+      await expect(productPanel.getByRole("status").filter({ hasText: locale.buy.added })).toBeVisible();
+      await expect(productPanel).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(cartButton(page)).toHaveAccessibleName(`${locale.buy.cart} 1`);
+    });
+
+    test("asks for a size first, and the price and the stock follow the size chosen", async ({ page }) => {
+      await page.goto(tyreAddress);
+
+      await expect(addButton(page)).toBeDisabled();
+      await expect(page.getByText(locale.buy.chooseSize).first()).toBeVisible();
+      await page.getByRole("radio", { name: locale.buy.onOrderSize }).check();
+      await expect(addButton(page)).toBeEnabled();
+      await expect(page.locator("[data-stock]").first()).toHaveAttribute("data-stock", "on-order");
+      await expect(page.locator("[data-product-buy]").first()).toContainText(/79[.,]90/);
+    });
+
+    test("a size not for sale cannot be added, and the button says why", async ({ page }) => {
+      await page.goto(`${locale.path}/products/example-t-shirt`);
+
+      await page.getByRole("radio", { name: "XL", exact: true }).check();
+
+      await expect(addButton(page)).toBeDisabled();
+      await expect(page.getByText(locale.buy.notForSale).first()).toBeVisible();
+    });
+
+    test("the choice, the quantity and the button are reached and used by keyboard", async ({ page, isMobile }) => {
+      test.skip(isMobile, "A phone has no keyboard.");
+      await page.goto(tyreAddress);
+      const first = page.getByRole("radio").first();
+
+      await first.focus();
+      await page.keyboard.press("Space");
+      await expect(first).toBeChecked();
+      await page.getByRole("spinbutton", { name: locale.buy.quantity }).focus();
+      await page.keyboard.press("ArrowUp");
+      await expect(page.getByRole("spinbutton", { name: locale.buy.quantity })).toHaveValue("2");
+      await addButton(page).focus();
+      await page.keyboard.press("Enter");
+
+      await expect(page.getByRole("status").filter({ hasText: locale.buy.added })).toBeVisible();
+    });
+
+    test("on a phone a bar at the bottom holds the price and the button", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(helmetAddress);
+
+      const bar = page.locator("[data-buy-bar]");
+      await expect(bar).toBeInViewport();
+      const box = (await bar.boundingBox())!;
+      expect(Math.round(box.y + box.height)).toBe(640);
+      await expect(bar.getByRole("button", { name: locale.buy.add })).toBeVisible();
+    });
+
+    test("on a wide screen there is no bar at the bottom", async ({ page, isMobile }) => {
+      test.skip(isMobile, "A phone shows the bar.");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(helmetAddress);
+
+      await expect(page.locator("[data-buy-bar]")).toBeHidden();
     });
   });
 }

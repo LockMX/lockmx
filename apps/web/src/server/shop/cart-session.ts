@@ -2,7 +2,7 @@ import "server-only";
 // Source: 01-app/03-api-reference/04-functions/cookies.md (bundled Next.js
 // docs): a cookie is set only in a Server Function or a Route Handler, and
 // setting it in a Server Action re-renders the current page.
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { decodeExampleLines, encodeExampleLines, type ExampleLine } from "@/server/shop/example-cart";
 
 // The cart cookie (spec 007, decision 17): only the cart id, or, without the
@@ -19,6 +19,21 @@ export const CART_COOKIE_OPTIONS = {
   path: "/",
   maxAge: 60 * 60 * 24 * 30,
 } as const;
+
+// A request to the machine itself, over plain HTTP: a local run and the
+// end-to-end tests. WebKit does not keep a `Secure` cookie set over
+// `http://localhost` (Playwright's WebKit, 2026-11-27), where Chromium and
+// Firefox do; every other address keeps it `Secure`.
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+/** Decision 17's options; not `Secure` only for a request to localhost itself. */
+export function cartCookieOptions(host: string | null) {
+  return host !== null && LOCAL_HOST.test(host) ? { ...CART_COOKIE_OPTIONS, secure: false } : CART_COOKIE_OPTIONS;
+}
+
+async function options() {
+  return cartCookieOptions((await headers()).get("host"));
+}
 
 const EXAMPLE_PREFIX = "example:";
 
@@ -47,11 +62,11 @@ export async function readCartSession(connected: boolean): Promise<CartSession> 
 }
 
 export async function saveShopifyCart(cartId: string): Promise<void> {
-  (await cookies()).set(CART_COOKIE, cartId, CART_COOKIE_OPTIONS);
+  (await cookies()).set(CART_COOKIE, cartId, await options());
 }
 
 export async function saveExampleCart(lines: readonly ExampleLine[]): Promise<void> {
-  (await cookies()).set(CART_COOKIE, `${EXAMPLE_PREFIX}${encodeExampleLines(lines)}`, CART_COOKIE_OPTIONS);
+  (await cookies()).set(CART_COOKIE, `${EXAMPLE_PREFIX}${encodeExampleLines(lines)}`, await options());
 }
 
 export async function forgetCart(): Promise<void> {
