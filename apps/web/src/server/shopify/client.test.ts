@@ -51,6 +51,36 @@ describe("storefrontQuery", () => {
     expect(REVALIDATE_SECONDS).toBeGreaterThan(0);
   });
 
+  // The cart is the buyer's own and changes with every action (spec 007, T6).
+  test("does not cache a request that asks for fresh data", async () => {
+    const fetchDouble = respond({ data: { cart: null } });
+
+    await storefrontQuery(config, { query: document, cache: "no-store" }, fetchDouble);
+
+    const [, init] = vi.mocked(fetchDouble).mock.calls[0]!;
+    expect(init?.cache).toBe("no-store");
+    expect(init?.next).toBeUndefined();
+  });
+
+  test("sends the buyer's address when the request comes from the buyer", async () => {
+    const fetchDouble = respond({ data: { cart: null } });
+
+    await storefrontQuery(config, { query: document, cache: "no-store", buyerIp: "203.0.113.7" }, fetchDouble);
+
+    const [, init] = vi.mocked(fetchDouble).mock.calls[0]!;
+    expect(new Headers(init?.headers).get("Shopify-Storefront-Buyer-IP")).toBe("203.0.113.7");
+    expect(JSON.parse(String(init?.body))).toEqual({ query: document });
+  });
+
+  test("sends no buyer address for a read made for a page", async () => {
+    const fetchDouble = respond({ data: { shop: null } });
+
+    await storefrontQuery(config, { query: document }, fetchDouble);
+
+    const [, init] = vi.mocked(fetchDouble).mock.calls[0]!;
+    expect(new Headers(init?.headers).has("Shopify-Storefront-Buyer-IP")).toBe(false);
+  });
+
   test("returns the data of a successful answer", async () => {
     const result = await storefrontQuery<{ shop: { name: string } }>(
       config,

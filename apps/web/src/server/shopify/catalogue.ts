@@ -23,8 +23,8 @@ export const SECTIONS_MENU = "shop";
 export const PAGE_SIZE = 250;
 
 // The store sells in Portugal (its market); the language follows the page.
-const COUNTRY = "PT";
-const LANGUAGE: Record<Locale, string> = { pt: "PT_PT", en: "EN" };
+export const COUNTRY = "PT";
+export const LANGUAGE: Record<Locale, string> = { pt: "PT_PT", en: "EN" };
 
 export type ShopifyImage = { url: string; altText?: string | null; width?: number | null; height?: number | null };
 

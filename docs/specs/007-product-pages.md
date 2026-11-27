@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T5 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T6 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -375,6 +375,16 @@ Added by this spec:
   - a Shopify error gives a typed failure, not a throw that reaches the page.
 - Tests: unit tests with a `fetch` double for each operation, the headers, the mapping, errors and warnings.
 - Commit: `feat: add the storefront cart client`
+- Notes (2026-11-27):
+  - Read 2026-11-27, version 2026-10: `Cart`, `CartCost`, `BaseCartLine` and `BaseCartLineConnection`, `CartLineCost`, `Merchandise` (only `ProductVariant`), `CartInput`, `CartLineInput`, `CartLineUpdateInput`, `CartBuyerIdentityInput`, the four mutations, `CartUserError` with `CartErrorCode`, `CartWarning` with `CartWarningCode`, the cart warnings guide, the contextual queries guide and the "Make server-side requests" section of the Storefront API page. Cited in `server/shopify/cart.ts`.
+  - **The owner's admin step is pending:** the two cart scopes are not on the Headless storefront yet (`../integrations/shopify-setup.md`). The client was tested with `fetch` doubles only; no cart request has been made to the store.
+  - The buyer's address comes from Vercel's `x-forwarded-for`, which Vercel overwrites "to prevent IP spoofing" (https://vercel.com/docs/headers/request-headers). `server/site/buyer-ip.ts` takes its first entry when it is an IP address, read with `node:net`, so no new dependency (`@vercel/functions` was not added).
+  - The cart language is the page's (`@inContext(language:)`, which keeps applying on cart requests). The country is PT, in `buyerIdentity` when the cart is created.
+  - `Cart` has no `warnings` field: warnings come only with a mutation. A read of the cart has none.
+  - `CartCost` has no tax field that is not deprecated, so the cart shows the subtotal and Shopify's estimated total, and the page says tax and shipping are settled at checkout (T9).
+  - What `cart(id:)` returns for an expired cart is not documented. A null cart, or a user error on `cartId`, is a cart not found. An unknown error code is "unavailable". Checked when the scopes are on.
+  - The client caches a page read as before. A cart request asks for `no-store` and sends no `next.revalidate`.
+  - `checkoutUrl` is followed only when it is an `https:` address.
 
 ### T7. Cart actions and the cart cookie
 - Description:
