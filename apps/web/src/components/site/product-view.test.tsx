@@ -1,7 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { ProductView, type ProductViewLabels } from "@/components/site/product-view";
 import type { ProductDetail, ProductVariant } from "@/lib/shop/product";
+
+vi.mock("@/server/shop/cart-actions", () => ({ addToCart: vi.fn() }));
 
 const labels: ProductViewLabels = {
   example: "Exemplo",
@@ -20,6 +22,28 @@ const labels: ProductViewLabels = {
   photos: "Fotografias",
   photo: "{title}, fotografia {index} de {total}",
   enlarge: "Ver em grande: {photo}",
+  buy: {
+    quantity: "Quantidade",
+    decrease: "Diminuir a quantidade",
+    increase: "Aumentar a quantidade",
+    add: "Adicionar ao carrinho",
+    added: "Adicionado ao carrinho",
+    viewCart: "Ver carrinho",
+    close: "Fechar",
+    notifications: "Notificações",
+    choose: "Escolhe: {option}",
+    noCombination: "Esta combinação não existe.",
+    notForSale: "Esta opção não está à venda.",
+    vehicle: "Qual a tua viatura?",
+    otherVehicle: "Outra viatura",
+    payment: "Pagamento",
+    failures: {
+      "not-found": "O carrinho expirou.",
+      "invalid-item": "Não pode ser adicionado.",
+      "too-many": "No máximo 10.",
+      unavailable: "Não foi possível.",
+    },
+  },
   viewer: {
     name: "Fotografias de {title}",
     counter: "{index} de {total}",
@@ -65,8 +89,8 @@ function product(overrides: Partial<ProductDetail> = {}): ProductDetail {
   };
 }
 
-function view(detail: ProductDetail, buying?: React.ReactNode) {
-  return render(<ProductView product={detail} priceLocale="pt-PT" labels={labels} buying={buying} />);
+function view(detail: ProductDetail) {
+  return render(<ProductView product={detail} locale="pt" priceLocale="pt-PT" labels={labels} cartHref="/pt/cart" />);
 }
 
 function column(): HTMLElement {
@@ -91,20 +115,30 @@ describe("ProductView, the buying column", () => {
   test("shows the price, without 'Desde' when every variant costs the same", () => {
     view(product());
 
-    expect(within(column()).getByText(/65,99/)).toBeTruthy();
+    expect(within(column()).getAllByText(/65,99/).length).toBeGreaterThan(0);
     expect(within(column()).queryByText("Desde")).toBeNull();
   });
 
   test("says 'Desde' before the lowest price when the variants do not all cost the same", () => {
-    view(product({ priceVaries: true }));
+    view(
+      product({
+        priceVaries: true,
+        options: [{ name: "Medida", values: ["S", "M"] }],
+        variants: [
+          variant({ id: "s", selectedOptions: [{ name: "Medida", value: "S" }] }),
+          variant({ id: "m", selectedOptions: [{ name: "Medida", value: "M" }], price: { amountCents: 7599, currencyCode: "EUR" } }),
+        ],
+      }),
+    );
 
-    expect(within(column()).getByText("Desde")).toBeTruthy();
+    expect(within(column()).getAllByText("Desde").length).toBeGreaterThan(0);
   });
 
   test("shows a reduced price with the price before it", () => {
-    view(product({ compareAtPrice: { amountCents: 7999, currencyCode: "EUR" } }));
+    const compareAtPrice = { amountCents: 7999, currencyCode: "EUR" };
+    view(product({ compareAtPrice, variants: [variant({ compareAtPrice })] }));
 
-    expect(within(column()).getByText(/79,99/)).toBeTruthy();
+    expect(within(column()).getAllByText(/79,99/).length).toBeGreaterThan(0);
   });
 
   test.each([
@@ -132,10 +166,10 @@ describe("ProductView, the buying column", () => {
     expect(within(column()).getByText("Sem stock de momento")).toBeTruthy();
   });
 
-  test("holds the buying controls it is given", () => {
-    view(product(), <button type="button">Adicionar</button>);
+  test("holds the buying controls (T8)", () => {
+    view(product());
 
-    expect(within(column()).getByRole("button", { name: "Adicionar" })).toBeTruthy();
+    expect(within(column()).getAllByRole("button", { name: "Adicionar ao carrinho" }).length).toBeGreaterThan(0);
   });
 
   test("lists the key features", () => {

@@ -162,6 +162,18 @@ export const pt = {
       compareAt: "Antes",
       current: "Agora",
     },
+    // Shopify's codes of the cards and wallets (Shop.paymentSettings), by name.
+    paymentMethods: {
+      VISA: "Visa",
+      MASTERCARD: "Mastercard",
+      AMERICAN_EXPRESS: "American Express",
+      DISCOVER: "Discover",
+      DINERS_CLUB: "Diners Club",
+      JCB: "JCB",
+      SHOPIFY_PAY: "Shop Pay",
+      APPLE_PAY: "Apple Pay",
+      GOOGLE_PAY: "Google Pay",
+    },
     // The product opened in a panel over the page (spec 007).
     panel: {
       close: "Fechar",
@@ -184,6 +196,30 @@ export const pt = {
       photo: "{title}, fotografia {index} de {total}",
       // The photos opened large (T5). {photo} is the name of a photo.
       enlarge: "Ver em grande: {photo}",
+      // The buying controls (T8).
+      buy: {
+        quantity: "Quantidade",
+        decrease: "Diminuir a quantidade",
+        increase: "Aumentar a quantidade",
+        add: "Adicionar ao carrinho",
+        added: "Adicionado ao carrinho",
+        viewCart: "Ver carrinho",
+        close: "Fechar",
+        notifications: "Notificações",
+        // {option} is the name of the choice, for example "Medida".
+        choose: "Escolhe: {option}",
+        noCombination: "Esta combinação não existe.",
+        notForSale: "Esta opção não está à venda.",
+        vehicle: "Qual a tua viatura?",
+        otherVehicle: "Outra viatura",
+        payment: "Pagamento",
+        failures: {
+          "not-found": "O carrinho expirou. Tenta outra vez.",
+          "invalid-item": "Este produto não pode ser adicionado ao carrinho.",
+          "too-many": "Podes ter no máximo 10 unidades de cada produto.",
+          unavailable: "Não foi possível falar com a loja. Tenta outra vez.",
+        },
+      },
       viewer: {
         name: "Fotografias de {title}",
         counter: "{index} de {total}",

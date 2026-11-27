@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProductDetail } from "@/lib/shop/product";
 import { getShopifyConfig, type ShopifyConfig } from "@/server/shopify/config";
 import { readProduct } from "@/server/shopify/product";
-import { getProduct, productMetadata } from "@/server/shop/product-page";
+import { getProduct, paymentNames, productMetadata } from "@/server/shop/product-page";
 
 // The page asks for a product without knowing where it comes from: the store
 // once it is connected, the example data until then (spec 005, decision 5).
@@ -102,5 +102,26 @@ describe("productMetadata", () => {
 
   test("falls back to the site's description when the product has none", () => {
     expect(productMetadata("pt", { ...detail, description: [] }, "A loja").description).toBe("A loja");
+  });
+});
+
+// The payment row of the buying column (T8, open point 3).
+describe("paymentNames", () => {
+  const names = { VISA: "Visa", MASTERCARD: "Mastercard", APPLE_PAY: "Apple Pay" } as never;
+
+  test("names the store's cards and wallets, leaving out a code the dictionaries do not name", async () => {
+    vi.mocked(getShopifyConfig).mockReturnValue(config);
+    const read = vi.fn(async () => ["VISA", "SOMETHING_NEW", "APPLE_PAY"]);
+
+    expect(await paymentNames(names, read)).toEqual(["Visa", "Apple Pay"]);
+    expect(read).toHaveBeenCalledWith(config);
+  });
+
+  test("gives none without the store, or when the read fails: no list is written by hand", async () => {
+    vi.mocked(getShopifyConfig).mockReturnValue(null);
+    expect(await paymentNames(names, vi.fn())).toBeUndefined();
+
+    vi.mocked(getShopifyConfig).mockReturnValue(config);
+    expect(await paymentNames(names, vi.fn(async () => null))).toBeUndefined();
   });
 });

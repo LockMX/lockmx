@@ -8,10 +8,9 @@ import { notFound } from "next/navigation";
 import { productPhotoTransitionName } from "@/components/site/product-photo-transition";
 import { ProductPanel } from "@/components/site/product-panel";
 import { ProductView } from "@/components/site/product-view";
-import { htmlLang } from "@/lib/i18n/config";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
 import { getMessages } from "@/server/i18n/messages";
-import { getProduct, productViewLabels } from "@/server/shop/product-page";
+import { getProduct, productViewProps } from "@/server/shop/product-page";
 
 type ProductPanelPageProps = {
   params: Promise<{ handle: string }>;
@@ -28,8 +27,7 @@ export default async function ProductPanelPage({ params }: ProductPanelPageProps
     <ProductPanel title={product.title} closeLabel={shop.panel.close}>
       <ProductView
         product={product}
-        priceLocale={htmlLang[locale]}
-        labels={productViewLabels(shop)}
+        {...await productViewProps(locale, shop)}
         photoTransitionName={productPhotoTransitionName(product.handle)}
       />
     </ProductPanel>

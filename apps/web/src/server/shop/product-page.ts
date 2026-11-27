@@ -2,12 +2,13 @@ import "server-only";
 import type { Metadata } from "next";
 import type { ProductViewLabels } from "@/components/site/product-view";
 import { cache } from "react";
-import type { Locale } from "@/lib/i18n/config";
+import { htmlLang, type Locale } from "@/lib/i18n/config";
 import { descriptionText } from "@/lib/shop/description";
 import type { ProductDetail } from "@/lib/shop/product";
-import { productPath } from "@/lib/site/public-paths";
+import { cartPath, localizedPath, productPath } from "@/lib/site/public-paths";
 import { exampleProduct } from "@/server/shop/example-catalogue";
 import { getShopifyConfig } from "@/server/shopify/config";
+import { readPaymentMethods } from "@/server/shopify/payment";
 import { readProduct } from "@/server/shopify/product";
 import { getMessages } from "@/server/i18n/messages";
 import type { Messages } from "@/server/i18n/messages/pt";
@@ -62,5 +63,32 @@ export function productViewLabels(shop: Messages["shop"]): ProductViewLabels {
     example: shop.featured.example,
     compareAt: shop.product.compareAt,
     current: shop.product.current,
+  };
+}
+
+// The names of the payment methods of the store, for the buying column (T8,
+// open point 3): Shopify's codes the dictionaries name, in Shopify's order. A
+// code they do not name is left out, never shown raw. None without the store,
+// or when the read fails: no list is written by hand.
+export async function paymentNames(
+  names: Messages["shop"]["paymentMethods"],
+  read: typeof readPaymentMethods = readPaymentMethods,
+): Promise<string[] | undefined> {
+  const config = getShopifyConfig();
+  if (!config) return undefined;
+  const codes = await read(config);
+  if (!codes) return undefined;
+  const known = names as Readonly<Record<string, string>>;
+  return codes.flatMap((code) => known[code] ?? []);
+}
+
+// What the product view needs beyond the product, for the page and the panel.
+export async function productViewProps(locale: Locale, shop: Messages["shop"]) {
+  return {
+    locale,
+    priceLocale: htmlLang[locale],
+    labels: productViewLabels(shop),
+    cartHref: localizedPath(locale, cartPath),
+    payment: await paymentNames(shop.paymentMethods),
   };
 }

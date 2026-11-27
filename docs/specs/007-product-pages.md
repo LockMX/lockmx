@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T7 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T8 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -434,6 +434,17 @@ Added by this spec:
   - an action error shows its message.
 - Tests: unit tests for the variant choice, the stepper's hidden minus and the disabled state. End-to-end on the example cart: add, count, toast, a red variant.
 - Commit: `feat: add the buying controls of a product`
+- Notes (2026-11-27):
+  - `Shop.paymentSettings` read on the store on 2026-11-27 (read-only probe): `acceptedCardBrands` Visa, Mastercard and American Express; `supportedDigitalWallets` Shop Pay, Apple Pay and Google Pay. MB Way, Multibanco and Klarna are not in these two lists, so whether the store takes them waits for open point 3. The payment row names the codes the dictionaries know (`shop.paymentMethods`), in Shopify's order, and leaves out one they do not. Without the store, or when the read fails, there is no payment row: no list is written by hand.
+  - The price, the stock and the reference moved from the server part of the view into `product-buy.tsx`, since they follow the choice. A product with one variant has it chosen. With a choice, nothing is chosen at first: the price is the product's ("Desde" when the variants do not all cost the same, decision 10), the stock and the reference are those of the variant the page shows (T3), and the button is disabled with "Escolhe: <option>".
+  - A made-to-measure product asks "Qual a tua viatura?" over its one option, with "Outra viatura" last. Choosing it hides the stock, the quantity and the button and shows what T10 adds.
+  - The disabled button names its reason with `aria-describedby`: an option to choose, a combination that does not exist, a variant not for sale.
+  - The toast is in a `Toaster` of the buying controls, not of the layout: in the panel the page behind is inert, and a toast there could not be reached.
+  - The header's count (`use-cart-count.ts`) comes with this task, since its acceptance asks for it. The header asks `/api/cart/count` after the page loads, and the cart actions tell it the new count with a browser event (`lib/site/cart-count.ts`). The layout never reads the cookie. T9 keeps the cart page.
+  - The phone's bar (`data-buy-bar`) is fixed at the bottom below 1024 px, with the price and the button. The button of the column shows from 1024 px only, so a phone has one. The view leaves room for the bar at the bottom.
+  - The cart cookie is not `Secure` on a request to localhost itself (`cartCookieOptions` in `cart-session.ts`): Playwright's WebKit did not keep a `Secure` cookie set over `http://localhost`, where Chromium and Firefox did, and the count was lost on the next page. Every other address keeps decision 17's `Secure`.
+  - Visual check at 320, 768, 1024 and 1440 px on the example tyre and the boot support: no sideways scroll.
+  - `QuantityStepper` takes `hideDecreaseAtMin` (decision 16): the minus button is `invisible` and `aria-hidden` and leaves the tab order, keeping its place. Recorded in `../design/components.md`.
 
 ### T9. Cart page and header count
 - Description:

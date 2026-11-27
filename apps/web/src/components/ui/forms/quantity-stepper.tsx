@@ -32,6 +32,12 @@ export type QuantityStepperProps = Omit<
   min?: number;
   max?: number;
   size?: QuantityStepperSize;
+  /**
+   * Hides the minus button at the minimum, keeping its place so the control
+   * does not change width: where the minimum is the only sensible floor and
+   * removing is another action (spec 007, decision 16).
+   */
+  hideDecreaseAtMin?: boolean;
   /** Called with a whole number between `min` and `max`, never anything else. */
   onChange?: (value: number) => void;
 };
@@ -67,6 +73,7 @@ export function QuantityStepper({
   min = 1,
   max = 99,
   size = "md",
+  hideDecreaseAtMin = false,
   disabled = false,
   name,
   form,
@@ -128,15 +135,18 @@ export function QuantityStepper({
 
   // At a limit the button stays focusable (`aria-disabled`): the native
   // attribute would drop the focus of someone who has just pressed it.
-  function stepButton(icon: IconName, name: string, delta: number, atLimit: boolean) {
+  // Hidden, it keeps its box and leaves the tab order and the accessibility tree.
+  function stepButton(icon: IconName, name: string, delta: number, atLimit: boolean, hidden = false) {
     return (
       <button
         type="button"
         aria-label={name}
         aria-disabled={atLimit || undefined}
+        aria-hidden={hidden || undefined}
+        tabIndex={hidden ? -1 : undefined}
         disabled={disabled}
         onClick={() => step(delta, true)}
-        className={BUTTON_CLASSES}
+        className={classNames(BUTTON_CLASSES, hidden && "invisible")}
       >
         <Icon name={icon} size="sm" />
       </button>
@@ -151,7 +161,7 @@ export function QuantityStepper({
         className,
       )}
     >
-      {stepButton("minus", decreaseLabel, -1, current <= min)}
+      {stepButton("minus", decreaseLabel, -1, current <= min, hideDecreaseAtMin && current <= min)}
       <input
         {...inputProps}
         type="text"

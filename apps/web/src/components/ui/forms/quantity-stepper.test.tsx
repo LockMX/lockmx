@@ -312,6 +312,22 @@ describe("QuantityStepper", () => {
     expect(field().hasAttribute("aria-invalid")).toBe(false);
   });
 
+  // Spec 007, decision 16: removing a line is its own action.
+  test("can hide the minus button at the minimum, keeping its place, and show it above it", async () => {
+    render(<QuantityStepper {...TEXT} hideDecreaseAtMin defaultValue={1} min={1} />);
+    const minus = document.querySelector<HTMLButtonElement>(`button[aria-label="${TEXT.decreaseLabel}"]`)!;
+
+    expect(minus.className.split(" ")).toContain("invisible");
+    expect(minus.getAttribute("aria-hidden")).toBe("true");
+    expect(minus.getAttribute("tabindex")).toBe("-1");
+    expect(screen.queryByRole("button", { name: TEXT.decreaseLabel })).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: TEXT.increaseLabel }));
+
+    expect(minus.className.split(" ")).not.toContain("invisible");
+    expect(minus.hasAttribute("aria-hidden")).toBe(false);
+  });
+
   test.each([
     ["sm", "h-8"],
     ["md", "h-11"],
