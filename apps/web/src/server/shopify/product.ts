@@ -20,6 +20,7 @@ import {
   type ShopifyProduct,
 } from "@/server/shopify/catalogue";
 import type { FetchFunction } from "@/server/shopify/client";
+import { toDescription } from "@/server/shopify/description";
 import type { ShopifyConfig } from "@/server/shopify/config";
 import { parseMoney, type ShopifyMoney } from "@/server/shopify/money";
 
@@ -58,7 +59,7 @@ export type ShopifyVariant = {
 };
 
 export type ShopifyProductDetail = ShopifyProduct & {
-  description: string;
+  descriptionHtml: string;
   images: { nodes: ShopifyImage[] };
   options: { name: string; optionValues: { name: string }[] }[];
   variants: { nodes: ShopifyVariant[] };
@@ -70,7 +71,7 @@ export type ShopifyProductDetail = ShopifyProduct & {
 const PRODUCT_QUERY = `query Product($handle: String!, $metafields: [HasMetafieldsIdentifier!]!, ${CONTEXT}) ${IN_CONTEXT} {
   product(handle: $handle) {
     ${PRODUCT_FIELDS}
-    description
+    descriptionHtml
     images(first: ${PAGE_SIZE}) { nodes { ${IMAGE} } }
     options { name optionValues { name } }
     variants(first: ${PAGE_SIZE}) {
@@ -150,7 +151,7 @@ export function toProductDetail(product: ShopifyProductDetail): ProductDetail | 
   return {
     ...summary,
     images: toImages(product.images.nodes),
-    description: product.description,
+    description: toDescription(product.descriptionHtml),
     options: product.options.map(({ name, optionValues }) => ({
       name,
       values: optionValues.map((value) => value.name),

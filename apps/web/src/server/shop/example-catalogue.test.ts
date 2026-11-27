@@ -17,7 +17,7 @@ describe("exampleProduct", () => {
   test.each(locales)("every example has details in %s, flagged as an example", (locale) => {
     for (const detail of details(locale)) {
       expect(detail.isExample).toBe(true);
-      expect(detail.description).not.toBe("");
+      expect(detail.description.length).toBeGreaterThan(0);
       expect(detail.variants.length).toBeGreaterThan(0);
     }
   });
@@ -83,6 +83,16 @@ describe("exampleProduct", () => {
     expect(all.some((detail) => detail.highlights.length === 0 && detail.specifications.length === 0)).toBe(
       true,
     );
+  });
+
+  test("one example has a description with paragraphs, bold text and a list", () => {
+    const description = exampleProduct("pt", "example-helmet-support")?.description ?? [];
+
+    expect(description.filter((block) => block.kind === "paragraph").length).toBeGreaterThan(1);
+    expect(description.some((block) => block.kind === "list")).toBe(true);
+    expect(
+      description.some((block) => block.kind === "paragraph" && block.content.some((run) => run.kind === "text" && run.bold)),
+    ).toBe(true);
   });
 
   // The photos are the neutral placeholder.

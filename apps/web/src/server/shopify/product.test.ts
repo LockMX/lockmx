@@ -43,7 +43,7 @@ function product(overrides: Partial<ShopifyProductDetail> = {}): ShopifyProductD
     featuredImage: { url: "https://cdn.shopify.com/s/files/1/hanger.jpg", altText: null, width: 2560, height: 1707 },
     priceRange: { minVariantPrice: eur("65.99"), maxVariantPrice: eur("65.99") },
     compareAtPriceRange: { minVariantPrice: eur("0.0"), maxVariantPrice: eur("0.0") },
-    description: "Um cabide modular com 3 ganchos.",
+    descriptionHtml: "<p>Um cabide modular com <strong>3 ganchos</strong>.</p>",
     images: {
       nodes: [
         { url: "https://cdn.shopify.com/s/files/1/hanger.jpg", altText: null, width: 2560, height: 1707 },
@@ -135,7 +135,16 @@ describe("readProduct", () => {
         { url: "https://cdn.shopify.com/s/files/1/hanger.jpg", width: 2560, height: 1707 },
         { url: "https://cdn.shopify.com/s/files/1/hanger-side.jpg", altText: "De lado" },
       ],
-      description: "Um cabide modular com 3 ganchos.",
+      description: [
+        {
+          kind: "paragraph",
+          content: [
+            { kind: "text", text: "Um cabide modular com " },
+            { kind: "text", text: "3 ganchos", bold: true },
+            { kind: "text", text: "." },
+          ],
+        },
+      ],
       options: [{ name: "Title", values: ["Default Title"] }],
       variants: [
         {

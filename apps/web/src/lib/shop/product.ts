@@ -85,12 +85,24 @@ export type ProductSpecification = {
   value: string;
 };
 
+// A piece of the description's text, bold or italic as the merchant wrote it.
+export type DescriptionRun =
+  | { kind: "text"; text: string; bold?: true; italic?: true }
+  | { kind: "break" };
+
+// A block of the description (spec 007, decision 13). A heading of the
+// merchant has no level: the page gives it one below its own.
+export type DescriptionBlock =
+  | { kind: "paragraph"; content: DescriptionRun[] }
+  | { kind: "heading"; content: DescriptionRun[] }
+  | { kind: "list"; ordered: boolean; items: DescriptionRun[][] };
+
 // A product as its page shows it (spec 007, T2).
 export type ProductDetail = ProductSummary & {
   /** Every photo, in the store's order. */
   images: ProductImage[];
-  /** Shopify's text without HTML. */
-  description: string;
+  /** The merchant's description, with its paragraphs and formatting. */
+  description: DescriptionBlock[];
   options: ProductOption[];
   variants: ProductVariant[];
   seo: { title?: string; description?: string };
