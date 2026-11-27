@@ -1,0 +1,413 @@
+# 007. Product pages and the cart
+
+- Status: draft (2026-11-27), waiting for the owner's approval. Nothing is implemented before it.
+- Idea: `../ideas/product-pages.md`
+- Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
+
+## Objective
+
+A visitor opens a product, sees everything about it and buys it. After this spec:
+
+- every product has its own address, `/products/<handle>`, in the sitemap;
+- a click on a product anywhere in the site opens it in a panel over the page it came from. The address changes, back closes the panel, and a shared link or a refresh shows the same layout as a full page;
+- the panel and the page show the photos in a mosaic, a buying column that stays fixed while the photos scroll, and the full details below;
+- a photo opens in a viewer;
+- a product made to measure asks for the vehicle: a vehicle already made is bought, another one prepares a quote email;
+- the cart holds lines, changes quantities, shows the totals Shopify computes and hands over to Shopify's checkout.
+
+## Out of scope
+
+- The customer garage, a "fits my bike" filter and the customer account area. They are a separate idea, kept on the branch `idea/customer-garage`.
+- Compatibility with bikes, until the supplier's answer says where it comes from (open point 1, T13).
+- Shipping cost and delivery time before checkout: there is no confirmed source (open point 4).
+- Financing as its own line, reviews, related products, a wishlist.
+- A contact form sent by the server: the quote is a prepared email (`mailto:`), because the project has no transactional email.
+- Discount codes, gift cards, a cart drawer (decision 9 proposes a page).
+- Any write to Shopify other than the cart.
+
+## Sources
+
+Next.js 16.3.6 bundled docs, read 2026-11-26 and 2026-11-27:
+
+- `01-app/03-api-reference/03-file-conventions/intercepting-routes.md`:
+  - an intercepting route loads a route inside the current layout and masks the address;
+  - a shared link or a refresh renders the full page, with no interception;
+  - matchers `(.)`, `(..)`, `(..)(..)` and `(...)` are counted in route segments, not folders, and `@slot` folders do not count.
+- `01-app/03-api-reference/03-file-conventions/parallel-routes.md`, "Modals":
+  - a slot with `default.js` returning `null`;
+  - the intercepting page inside the slot;
+  - the slot rendered by the layout beside `children`;
+  - closing with `router.back()`;
+  - a catch-all page in the slot that returns `null`, because "client-side navigations to a route that no longer match the slot will remain visible";
+  - on a hard navigation, unmatched slots render `default.js`, or a 404 without it.
+- `01-app/02-guides/view-transitions.md`: React's `ViewTransition` in the App Router, morphing shared elements across a navigation.
+- `01-app/03-api-reference/04-functions/cookies.md`:
+  - a cookie is set only in a Server Function or a Route Handler, never while a Server Component renders;
+  - a Server Action that sets a cookie returns the new UI in the same round trip.
+
+Shopify, read 2026-11-27, version `2026-10`:
+
+- Cart guide, https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/cart/manage :
+  - the cart id is `<token>?key=<secret>`, "Never expose the `secret` part of the ID";
+  - without the key, mutations fail;
+  - `checkoutUrl` is requested when the buyer goes to checkout and can be re-requested if stale;
+  - server-side calls include the `Shopify-Storefront-Buyer-IP` header.
+- `Cart`, https://shopify.dev/docs/api/storefront/latest/objects/Cart :
+  - "Use the `checkoutUrl` field to direct buyers to Shopify's web checkout";
+  - `cost` is "The estimated costs that the buyer will pay at checkout", priced by `buyerIdentity`;
+  - `estimatedCost` and `discountAllocations` are deprecated;
+  - `deliveryGroups` depend on a delivery address.
+- `cartCreate`, `cartLinesAdd`, `cartLinesUpdate` and `cartLinesRemove`, https://shopify.dev/docs/api/storefront/latest/mutations/cartCreate (and the sibling pages):
+  - each returns `userErrors` and `warnings`;
+  - at most 250 lines per call;
+  - quantity defaults to 1.
+- Access scopes, https://shopify.dev/docs/api/usage/access-scopes :
+  - the cart needs `unauthenticated_read_checkouts` and `unauthenticated_write_checkouts`;
+  - `quantityAvailable` needs `unauthenticated_read_product_inventory`;
+  - `tags` need `unauthenticated_read_product_tags`.
+- `ProductVariant`, https://shopify.dev/docs/api/storefront/latest/objects/ProductVariant :
+  - `availableForSale`;
+  - `currentlyNotInStock`, "out of stock but still available for purchase (used for backorders)";
+  - `quantityAvailable`, which needs a token;
+  - `price` and `compareAtPrice`, `selectedOptions`, `image` (falls back to the product image), `sku`.
+- `Product`, https://shopify.dev/docs/api/storefront/latest/objects/Product :
+  - the `product(handle:)` query;
+  - `description` (without HTML) and `descriptionHtml`;
+  - `images` and `media`, `options`, `variants`, `selectedOrFirstAvailableVariant`, `variantBySelectedOptions`, `seo`;
+  - `metafield` and `metafields(identifiers:)`, which need a token.
+- Shopify Collective carries neither collections, tags nor metafields of a supplier's products (spec 005, decision 4).
+
+Read at the start of the task that needs them, cited in its notes:
+
+- `CartCost`, `CartLine` and the cart warnings guide (T6);
+- `Shop.paymentSettings` (T8);
+- React's `ViewTransition` reference and `addTransitionType` (T4, T5);
+- the bundled docs on dynamic rendering, Route Handlers and Server Functions (T7, T9);
+- where Vercel gives the buyer's address (T6);
+- the WAI-ARIA dialog pattern (T4).
+
+## Decisions taken with the owner
+
+1. **Layout** (2026-11-26 and 2026-11-27, from the prototype of the idea): option A of the idea for every product, with option F inside it for products made to measure. The criteria of `../ideas/product-pages.md` are part of this spec.
+2. **The panel opens everywhere** (2026-11-27): from the shop listing, a section listing, the featured products of the landing page and a product suggestion of the search bar.
+3. **The cart joins this spec** (2026-11-27), so the page is complete. This reverses spec 005's "read-only by design": the Headless channel gets the two cart scopes (T6).
+4. **Stock box** (2026-11-27):
+   - a light box with a side bar in the colour of the state;
+   - a dot of the same colour, the state and a line below it;
+   - green "Pronto a enviar" over "Em stock".
+5. **No financing line** (2026-11-27). Klarna in 3 instalments is one of the payment methods, if the store has it (open point 3).
+6. **Viewer** (2026-11-27):
+   - the photo grows from its place into the viewer and goes back to the photo shown;
+   - thumbnails in a column on the left;
+   - on a phone, in a row at the bottom.
+7. **Made to measure** (2026-11-27):
+   - "Qual a tua viatura?", with no list of vehicles under it;
+   - "Outra viatura" prepares a quote email.
+
+### Proposals for the owner's approval
+
+These come from the spec, not from the owner. Approving the spec approves them.
+
+8. **Address** `/products/<handle>`. `/shop/<handle>` is taken by the sections (`shop/[category]`), and a product and a section with the same handle would fight for it. English structure, Portuguese handles allowed (spec 005, decision 15).
+9. **The cart is the existing `/cart` page.**
+   - "Adicionar ao carrinho" adds the line and shows a toast with "Ver carrinho". The visitor stays on the product.
+   - The header's cart button shows the number of items.
+   - A drawer is left for later.
+10. **"Desde"** on a card and in the buying column when the variants do not all cost the same (`priceVaries`, spec 005, T3 notes).
+11. **Stock states from fields the storefront already reads**, with no inventory scope:
+    - green: `availableForSale` and not `currentlyNotInStock`;
+    - amber: `availableForSale` and `currentlyNotInStock`;
+    - red: not `availableForSale`, and buying is disabled.
+
+    The amber text "Envio em 3 a 5 dias" is a promise, so it waits for the client to confirm it (open point 2). Until then the amber line says "Disponível por encomenda".
+12. **Made to measure is a product flag, not a product type.** A product metafield `lockmx.made_to_measure` (boolean), set by the client on the client's own products. Its variants are the vehicles already made, under one option, and the option's values are the names in the vehicle choice. This is not a type because product types are free text and never a key (spec 005, data rule 6). Waits for the client (open point 5).
+13. **Description as plain text.** The page renders `description` (Shopify's text without HTML) as paragraphs, not `descriptionHtml`. Rendering the merchant's HTML would need sanitising and a new production dependency, which needs the owner's approval. To be revisited if the client needs lists or bold text.
+14. **"Características principais" and specifications come from metafields** of the client's own products:
+    - `lockmx.highlights`: a list of single-line texts;
+    - `lockmx.specifications`: a list of `Label: value` lines.
+
+    The page leaves out a block with no content. Supplier products have neither, because Collective does not carry metafields.
+15. **No placeholder ships.** Warranty, shipping and compatibility are rows that render only when they have content. The prototype's striped slots are not built.
+16. **Quantity** goes from 1 to 10 per line. The minus button is hidden at 1, and its place is kept so the control does not change width.
+17. **The cart cookie:**
+    - it holds only the cart id;
+    - it is `HttpOnly`, `Secure` and `SameSite=Lax`, for 30 days;
+    - only Server Functions set it.
+
+    It is needed for a service the visitor asked for. Whether it is exempt from consent is checked against the open cookie decision (open point 6).
+
+## Open points
+
+1. **Compatibility with bikes** (questions F5 and F6 for the supplier, 2026-11-27). Collective carries no metafields or tags. The client was told the supplier can share its products with the supplier keeping control of the data. The owner talks to the supplier on 2026-11-28. T13 waits for the answer.
+2. **The stock states** (C5, F9): when a product is amber, and whether "3 a 5 dias" can be promised. Also whether Collective products report backorders like the store's own (spec 005, T11).
+3. **Payment methods** (C6): Klarna in 3 instalments and the methods active in Shopify Payments. T8 reads `Shop.paymentSettings` before writing a list by hand.
+4. **Shipping** (C8, F10): zones, costs and carriers. Delivery options in the Storefront API need a delivery address. The "Envio" row stays out until there is a source.
+5. **Products made to measure** (C1 to C3, L5):
+   - the vehicles already made and their prices;
+   - the vehicles as variants;
+   - the quote address (`crew@lockmx.com` until told otherwise);
+   - the notice that goods made to the buyer's specifications have no right of withdrawal (DL 24/2014, art. 17.º). It is shown before buying, with text from the client.
+6. **The cart cookie and consent.** The cookie consent decision is still open (`AGENTS.md`).
+7. **Rate limit of the cart actions.** They write to Shopify for any visitor. A firewall rule in the style of ADR 0016 is decided before launch.
+8. **Warranty text** (C7), with legal review. The row stays out until it exists.
+9. **English product titles and handles**, and pagination past 250 products. Carried from spec 005.
+
+## Working branch
+
+`feat/007-product-pages`, from `main` on 2026-11-27.
+
+## Conventions for every task
+
+The conventions of specs 004 to 006 apply unchanged:
+
+- tests first;
+- site components in `components/site/`, strings through props;
+- primitives from `components/ui`;
+- tokens only;
+- every string in both dictionaries;
+- a visual check at 320, 768, 1024 and 1440 px on the real route;
+- each task ends with `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm test:e2e`.
+
+The product data rules of spec 005 apply to every new shape: money in minor units, prices only as Shopify returns them, components get DTOs.
+
+Added by this spec:
+
+- **The browser never sends a price, a total or a stock state.** A cart action takes a variant id and a quantity, validates both on the server and reads the rest from Shopify.
+- **The cart id never reaches the browser.** It is not in props, logs or errors.
+- **Every cart read and write is `no-store`**, and sends the buyer's address in `Shopify-Storefront-Buyer-IP`.
+- **Example data when the store is not connected** (spec 005, decision 5):
+  - example products get details (photos as the neutral placeholder, variants, a made-to-measure example);
+  - an example cart keeps its lines in the same cookie;
+  - prices are read from the example catalogue on the server;
+  - every example is marked "Exemplo";
+  - end-to-end tests cover the cart this way, without a store.
+
+## Tasks
+
+### T1. Product address and the panel route
+- Description: prove the routing before any layout.
+  - Add `productPath(handle)` to `lib/site/public-paths.ts`.
+  - Add the full page `app/[lang]/(marketing)/products/[handle]/page.tsx`, with only the title and a 404 for an unknown handle.
+  - Add a `@modal` slot to `(marketing)/layout.tsx`, with:
+    - `default.tsx` returning `null`;
+    - a catch-all page returning `null`;
+    - the intercepting page for `products/[handle]`, whose matcher is found against the docs and tested, not guessed.
+  - Point to `productPath` from:
+    - the cards of the listings and the featured carousel (replacing the link to `/contact`, spec 005, decision 7);
+    - the product suggestions of the search bar (spec 005, T10 notes).
+  - The intercepting page renders a bare dialog for now.
+  - Check how the slot lives with the existing `[...rest]` catch-all, which calls `notFound()`, and with `PageTransition`.
+- Planned files: `lib/site/public-paths.ts`, `app/[lang]/(marketing)/layout.tsx`, `app/[lang]/(marketing)/@modal/...`, `app/[lang]/(marketing)/products/[handle]/page.tsx`, `server/shop/listing-page.tsx`, `components/site/sections/featured-products.tsx`, `components/site/use-shop-suggestions.ts`, their tests, `e2e/product-page.spec.ts`.
+- Acceptance criteria:
+  - from `/`, `/shop`, a section and a search suggestion, a click opens a dialog over the page, and the address is the product's;
+  - back closes the dialog and the page behind it has not reloaded;
+  - forward opens it again;
+  - a reload or a direct visit shows the full page;
+  - navigating anywhere else from the dialog closes it;
+  - an unknown handle is a 404 in both forms;
+  - a tapped card on a device without hover still plays its lock-in before opening (`ActivateOnTap`).
+- Tests: unit tests for `productPath` and the card links. End-to-end in both locales for every criterion above, on example data.
+- Commit: `feat: add product addresses and the product panel route`
+
+### T2. Product detail data
+- Description:
+  - Add a `ProductDetail` shape in `lib/shop/product.ts`:
+    - the summary fields;
+    - every image;
+    - the description as text;
+    - the options;
+    - the variants, each with id, title, selected options, price, compare-at price, `availableForSale` and `currentlyNotInStock`;
+    - SEO title and description;
+    - `madeToMeasure`, `highlights` and `specifications` (decisions 12 to 14).
+  - Add a `stockState(variant)` function with decision 11.
+  - Add `getProduct(handle, locale)` in `server/shopify/` (`product(handle:)`, `@inContext`, the three metafields by identifier), mapped and validated like the catalogue. A failed read gives `null`.
+  - Extend the example catalogue with details, including one made-to-measure example with three vehicles.
+- Planned files: `lib/shop/product.ts`, `lib/shop/stock-state.ts`, `server/shopify/product.ts`, `server/shop/example-catalogue.ts`, `server/shop/product-page.ts`, their tests.
+- Acceptance criteria:
+  - the page asks for a product without knowing where it comes from;
+  - a product with a malformed amount is left out, as in spec 005;
+  - absent metafields give empty lists, not errors;
+  - an example product is flagged.
+- Tests: unit tests with a `fetch` double for the mapping, the three stock states, absent metafields, an unknown handle and both locales.
+- Commit: `feat: read product details from the store`
+
+### T3. Product view
+- Description: the content shared by the panel and the page, as server components with strings through props.
+  - The mosaic: the first photo wide, the rest in two columns.
+  - The buying column, in the order of the idea:
+    1. type and SKU;
+    2. title;
+    3. price (or "Desde");
+    4. stock box (decision 4);
+    5. the buying controls (a slot filled by T8);
+    6. payment, and warranty when it exists;
+    7. "Características principais".
+  - The column stays fixed while the mosaic scrolls, then moves up with it.
+  - The details below: the description as paragraphs and the specifications table, each only with content.
+  - Page metadata from the SEO fields.
+  - The stock box is a site component; it never shows the state by colour alone.
+- Planned files: `components/site/product-view.tsx`, `components/site/product-gallery-mosaic.tsx`, `components/site/stock-status.tsx`, `app/[lang]/(marketing)/products/[handle]/page.tsx`, the dictionaries, their tests, `e2e/product-page.spec.ts`.
+- Acceptance criteria:
+  - the layout of the idea at 1024 and 1440 px;
+  - a single column at 320 and 768 px, with the photos sliding sideways;
+  - every block without content is absent;
+  - the heading order is valid;
+  - no sideways scroll at 320 px.
+- Tests: unit tests for each block, with and without content, and each stock state. End-to-end: the page in both locales, the fixed column at 1440 px (its position before and after scrolling the mosaic), metadata.
+- Commit: `feat: add the product view`
+
+### T4. The product panel
+- Description: the intercepting page wraps the product view in a panel.
+  - Desktop:
+    - a native modal dialog over the page, the full width and about 88% of the height, centred;
+    - the page darkened by the backdrop above and below;
+    - the close button on the backdrop at the top right, inside the dialog's markup and tab order;
+    - the panel scrolls inside.
+  - Phone: full screen, with the close button over the panel and the buying bar fixed at the bottom.
+  - Escape, the close button and a click on the backdrop call `router.back()`.
+  - The card's photo grows into the first photo of the panel and back (`ViewTransition`), with a transition type of its own so the page crossfade of spec 006 does not play.
+  - Whether this extends `components/ui/surfaces/dialog.tsx` (sizes `sm` to `lg`) or is a site component on the native element is decided by reading it. Decided in the task notes.
+- Planned files: `components/site/product-panel.tsx`, the intercepting page, `styles/tokens.css` (durations, if new), `app/globals.css` (reduced motion of the new transition), their tests, `e2e/product-page.spec.ts`.
+- Acceptance criteria:
+  - focus moves into the panel and back to the card on close;
+  - the page behind is inert;
+  - under reduced motion nothing moves;
+  - the morph does not run without browser support, and the panel still opens.
+- Tests: unit tests for the ways of closing and the labels. End-to-end: focus, Escape, a backdrop click, back, reduced motion, the 320 px layout.
+- Commit: `feat: open products in a panel over the page`
+
+### T5. Photo viewer
+- Description:
+  - A magnifier over a photo on hover and focus, never on a device without hover.
+  - A click or Enter opens a viewer, a native modal dialog:
+    - the large photo in the centre, thumbnails in a column on the left;
+    - a position counter;
+    - previous and next buttons, arrow keys, a click on a thumbnail.
+  - The photo grows from the mosaic into the viewer. On close it goes back to the mosaic photo of the one shown.
+  - Escape closes only the viewer.
+  - Photos through `next/image` at the size each place needs.
+- Planned files: `components/site/product-photo-viewer.tsx`, `components/site/product-gallery-mosaic.tsx`, their tests, `e2e/product-page.spec.ts`.
+- Acceptance criteria:
+  - operable with keyboard, pointer and touch;
+  - the current thumbnail is marked with `aria-current`, not only with colour;
+  - thumbnails in a row at 320 px;
+  - Escape in the viewer leaves the panel open.
+- Tests: unit tests for moving between photos, wrapping around, the counter and the labels. End-to-end: open, move, close in the panel and on the page.
+- Commit: `feat: add the product photo viewer`
+
+### T6. Storefront cart client
+- Description:
+  - The owner adds `unauthenticated_read_checkouts` and `unauthenticated_write_checkouts` to the Headless storefront (an admin step, recorded in `../integrations/shopify-setup.md`).
+  - `client.ts` takes a cache mode per request: the catalogue keeps `force-cache`, the cart is `no-store`. It also takes the buyer's address for `Shopify-Storefront-Buyer-IP`; where Vercel gives that address is read first.
+  - `server/shopify/cart.ts` creates a cart (country PT, the page's language), adds, updates and removes lines, and reads a cart.
+  - The cart is mapped to a `Cart` DTO with no id:
+    - lines: variant, product title and handle, image, options, quantity, line cost;
+    - subtotal and total, as Shopify returns them;
+    - the number of items;
+    - the warnings.
+  - `userErrors` and `warnings` are mapped to a closed set of messages.
+- Planned files: `server/shopify/client.ts`, `server/shopify/cart.ts`, `lib/shop/cart.ts`, `../integrations/shopify-setup.md`, their tests.
+- Acceptance criteria:
+  - no cart call is cached;
+  - the cart id is only in the server module's input and output types, never in the DTO;
+  - a Shopify error gives a typed failure, not a throw that reaches the page.
+- Tests: unit tests with a `fetch` double for each operation, the headers, the mapping, errors and warnings.
+- Commit: `feat: add the storefront cart client`
+
+### T7. Cart actions and the cart cookie
+- Description:
+  - Server Actions in `server/shop/cart-actions.ts`: `addToCart`, `updateLine`, `removeLine`, `goToCheckout`.
+  - Each validates its input:
+    - a variant or line id of the expected shape;
+    - a whole quantity from 1 to 10 (removal is its own action).
+  - Each reads and writes the cookie of decision 17 and returns the new `Cart` DTO.
+  - `goToCheckout` asks for a fresh `checkoutUrl` and redirects to it.
+  - Without the store, the same actions work on the example cart.
+  - A Route Handler `GET /api/cart/count` (`no-store`) gives the header its number.
+- Planned files: `server/shop/cart-actions.ts`, `server/shop/cart-session.ts`, `server/shop/example-cart.ts`, `app/api/cart/count/route.ts`, their tests.
+- Acceptance criteria:
+  - an invalid id or quantity is refused before any call to Shopify;
+  - a price or total sent by the browser is ignored, because no action takes one;
+  - an expired or unknown cart starts a new one;
+  - the cookie has the attributes of decision 17.
+- Tests: unit tests for validation, the cookie, the example cart, an expired cart and the count route.
+- Commit: `feat: add cart actions and the cart cookie`
+
+### T8. Buying controls
+- Description:
+  - Read `Shop.paymentSettings` first (open point 3).
+  - A client component in the buying column:
+    - the variant choice when a product has options. A made-to-measure product asks "Qual a tua viatura?" with "Outra viatura" last;
+    - price and stock follow the chosen variant;
+    - `QuantityStepper` hides its minus at the minimum, keeping its width (decision 16). The prop is added to the primitive and to `../design/components.md`;
+    - "Adicionar ao carrinho" calls `addToCart`, shows a toast with "Ver carrinho", and is disabled with its reason when the variant is red;
+    - the phone's bottom bar repeats price and button.
+  - The payment row lists the methods from `Shop.paymentSettings`, or from the dictionaries if that field cannot give them.
+- Planned files: `components/site/product-buy.tsx`, `components/ui/forms/quantity-stepper.tsx`, `../design/components.md`, the dictionaries, their tests, `e2e/product-page.spec.ts`.
+- Acceptance criteria:
+  - an item added shows in the cart count without reloading;
+  - a red variant cannot be added;
+  - the choice and the quantity are reachable and labelled by keyboard;
+  - an action error shows its message.
+- Tests: unit tests for the variant choice, the stepper's hidden minus and the disabled state. End-to-end on the example cart: add, count, toast, a red variant.
+- Commit: `feat: add the buying controls of a product`
+
+### T9. Cart page and header count
+- Description:
+  - `/cart` shows the lines with `CartLine`: quantity through `updateLine`, removal through `removeLine`.
+  - It shows the subtotal and total as Shopify returns them, the warnings, and "Finalizar compra" through `goToCheckout`.
+  - The empty state stays.
+  - The header's cart button shows the count from `/api/cart/count`, read in the browser after load. The layout never reads the cookie, so the public pages stay static. Checked against the bundled docs on dynamic rendering.
+  - The page says that tax and shipping are settled at checkout, until there is a source for shipping (open point 4).
+- Planned files: `app/[lang]/(marketing)/cart/page.tsx`, `components/site/cart-view.tsx`, `components/site/site-header-actions.tsx`, the dictionaries, their tests, `e2e/cart.spec.ts`.
+- Acceptance criteria:
+  - a change of quantity updates the totals from the server;
+  - the checkout button leads to Shopify's checkout, and on example data to a marked example page;
+  - the public pages stay static in the build output.
+- Tests: unit tests for the view with and without lines and warnings. End-to-end on the example cart: change, remove, empty, count, both locales; the build output for static pages.
+- Commit: `feat: add the cart page and the header count`
+
+### T10. Quote for a vehicle not made yet
+- Description:
+  - "Outra viatura" shows a short form: make and model (required), year, notes.
+  - It prepares an email to the quote address with the product, its SKU and the answers as subject and body (`mailto:`), with a copy of the text.
+  - Nothing is sent from the server.
+  - The no-withdrawal notice of open point 5 is shown before buying a made-to-measure product, when the client's text exists.
+- Planned files: `components/site/product-quote.tsx`, `lib/shop/quote-email.ts`, the dictionaries, their tests.
+- Acceptance criteria:
+  - the subject and body are encoded and carry only what the visitor typed;
+  - the form validates in the browser and says what is missing;
+  - the notice is present for a made-to-measure product when its text exists.
+- Tests: unit tests for the email builder (encoding, empty fields) and the form.
+- Commit: `feat: add the quote email for vehicles not made yet`
+
+### T11. Sitemap of the shop
+- Description:
+  - `/shop`, its sections and every product published to the channel join the sitemap, in both locales, read from the store.
+  - Example data never enters it.
+  - `e2e/shop-listing.spec.ts` stops expecting `/shop` to be left out.
+- Planned files: `app/sitemap.ts`, `lib/site/public-paths.ts`, `server/shop/sitemap-entries.ts`, their tests, `e2e/seo.spec.ts`, `e2e/shop-listing.spec.ts`.
+- Acceptance criteria:
+  - with the store, the shop pages are in the sitemap;
+  - without it, they are not;
+  - a failed read keeps the rest of the sitemap.
+- Tests: unit tests with a double for the store read. End-to-end on the sitemap.
+- Commit: `feat: add the shop to the sitemap`
+
+### T12. Documentation and checklist
+- Description: update the docs that describe what this spec built:
+  - `../architecture.md`: the new folders and the cart flow;
+  - `../design/components.md`;
+  - `../integrations/shopify-setup.md`: the metafield definitions of decisions 12 and 14, and the cart scopes;
+  - the cookie in `../compliance/`;
+  - the checklist `../checklists/05-product-pages.md`.
+- Planned files: the files above.
+- Acceptance criteria: every new module and admin step is described where the docs index says it belongs.
+- Tests: no tests, documentation only.
+- Commit: `docs: record the product pages and the cart`
+
+### T13. Compatibility with bikes (waits for the supplier)
+- Description: show the bikes a product fits, in the buying column, from the field the supplier's answer names (open point 1). Hidden when a product has none.
+- Planned files: decided when the answer arrives.
+- Acceptance criteria and tests: written with the answer, before the task starts.
+- Commit: `feat: show the bikes a product fits`
