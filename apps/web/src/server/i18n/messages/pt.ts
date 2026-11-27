@@ -125,6 +125,33 @@ export const pt = {
       title: "Carrinho",
       empty: "O teu carrinho está vazio.",
       action: "Ir para a loja",
+      lines: "Artigos no carrinho",
+      quantity: "Quantidade",
+      decrease: "Diminuir a quantidade",
+      increase: "Aumentar a quantidade",
+      remove: "Remover",
+      subtotal: "Subtotal",
+      total: "Total estimado",
+      settledAtCheckout: "Os impostos e o envio são calculados no checkout.",
+      checkout: "Finalizar compra",
+      warnings: {
+        "not-enough-stock": "Um artigo não tem stock suficiente: a quantidade foi ajustada.",
+        "out-of-stock": "Um artigo esgotou e foi retirado.",
+        "unavailable-here": "Um artigo não está disponível para Portugal.",
+        other: "A loja alterou o carrinho.",
+      },
+      failures: {
+        "not-found": "O carrinho expirou.",
+        "invalid-item": "Não foi possível alterar este artigo.",
+        "too-many": "Podes ter no máximo 10 unidades de cada produto.",
+        unavailable: "Não foi possível falar com a loja. Tenta outra vez.",
+      },
+      // Where "Finalizar compra" leads while the store is not connected.
+      exampleCheckout: {
+        title: "Compra de exemplo",
+        text: "Este carrinho é de exemplo: a loja ainda não está ligada, por isso nenhuma encomenda é feita.",
+        back: "Voltar ao carrinho",
+      },
     },
     featured: {
       eyebrow: "Escolhidos para ti",
