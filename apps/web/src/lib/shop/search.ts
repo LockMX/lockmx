@@ -1,5 +1,3 @@
-import { shopPath } from "@/lib/site/public-paths";
-
 // The search of the shop (spec 005, T10). The text comes from the browser, so
 // the server keeps it only when it is text of a sensible length; anything else
 // is no search at all.
@@ -41,9 +39,4 @@ export function matchesSearch(text: string, query: string): boolean {
   return fold(query)
     .split(" ")
     .every((word) => folded.includes(word));
-}
-
-// The listing of the whole shop, narrowed to a search.
-export function shopSearchPath(query: string): string {
-  return `${shopPath}?${new URLSearchParams({ [SEARCH_PARAM]: query })}`;
 }

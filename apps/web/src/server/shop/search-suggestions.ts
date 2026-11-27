@@ -1,8 +1,8 @@
 import "server-only";
 import type { Locale } from "@/lib/i18n/config";
 import type { ShopSectionEntry } from "@/lib/shop/product";
-import { matchesSearch, parseSearchQuery, shopSearchPath, type ShopSuggestion } from "@/lib/shop/search";
-import { localizedPath } from "@/lib/site/public-paths";
+import { matchesSearch, parseSearchQuery, type ShopSuggestion } from "@/lib/shop/search";
+import { localizedPath, productPath } from "@/lib/site/public-paths";
 import { exampleProducts } from "@/server/shop/example-catalogue";
 import { getShopSections } from "@/server/shop/shop-listing";
 import { readSuggestions, SUGGESTION_LIMIT } from "@/server/shopify/search";
@@ -14,17 +14,14 @@ import { getShopifyConfig } from "@/server/shopify/config";
 // is connected and from the example data until then; a store that fails
 // suggests nothing.
 //
-// A section leads to its listing. A product leads to the listing narrowed to
-// its title, until the product pages exist; a title too long to be a search
-// gives the text typed instead, so the listing is never left unnarrowed.
+// A section leads to its listing, a product to its page (spec 007, T1).
 
 function sectionSuggestion(section: ShopSectionEntry): ShopSuggestion {
   return { kind: "section", label: section.title, href: section.href };
 }
 
-function productSuggestion(locale: Locale, title: string, query: string): ShopSuggestion {
-  const search = parseSearchQuery(title) ?? query;
-  return { kind: "product", label: title, href: localizedPath(locale, shopSearchPath(search)) };
+function productSuggestion(locale: Locale, { handle, title }: { handle: string; title: string }): ShopSuggestion {
+  return { kind: "product", label: title, href: localizedPath(locale, productPath(handle)) };
 }
 
 export async function getSearchSuggestions(locale: Locale, text: unknown): Promise<ShopSuggestion[]> {
@@ -40,7 +37,7 @@ export async function getSearchSuggestions(locale: Locale, text: unknown): Promi
       ...sections.filter((section) => matchesSearch(section.title, query)).map(sectionSuggestion),
       ...exampleProducts(locale)
         .filter((product) => matchesSearch(product.title, query))
-        .map((product) => productSuggestion(locale, product.title, query)),
+        .map((product) => productSuggestion(locale, product)),
     ];
   } else {
     const found = await readSuggestions(config, locale, query);
@@ -50,7 +47,7 @@ export async function getSearchSuggestions(locale: Locale, text: unknown): Promi
       const section = sections.find((each) => each.key === handle);
       return section ? [sectionSuggestion(section)] : [];
     });
-    suggestions = [...listed, ...found.products.map(({ title }) => productSuggestion(locale, title, query))];
+    suggestions = [...listed, ...found.products.map((product) => productSuggestion(locale, product))];
   }
 
   return suggestions.slice(0, SUGGESTION_LIMIT);

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { locales } from "@/lib/i18n/config";
 import { exampleSections } from "@/server/shop/example-catalogue";
-import { getShopProducts, getShopSections } from "@/server/shop/shop-listing";
+import { findShopProduct, getShopProducts, getShopSections } from "@/server/shop/shop-listing";
 
 // Without the Shopify variables (as in CI): the example shop.
 describe("getShopSections", () => {
@@ -81,5 +81,18 @@ describe("a search of the example shop", () => {
     const products = await getShopProducts("pt", { query: "exemplo", availability: ["out"] });
     expect(products.every((each) => !each.availableForSale)).toBe(true);
     expect(products.length).toBeGreaterThan(0);
+  });
+});
+
+describe("findShopProduct", () => {
+  test.each([
+    ["pt", "Pneu traseiro de exemplo"],
+    ["en", "Example rear tyre"],
+  ] as const)("%s: finds a product by its handle, in the language of the page", async (locale, title) => {
+    expect((await findShopProduct(locale, "example-rear-tyre"))?.title).toBe(title);
+  });
+
+  test("finds nothing for a handle the shop does not have", async () => {
+    expect(await findShopProduct("pt", "no-such-product")).toBeUndefined();
   });
 });

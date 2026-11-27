@@ -8,8 +8,10 @@
 // children, and `stopPropagation` there keeps the click from reaching them.
 // The bundled Next.js guide 01-app/02-guides/preserving-ui-state.md: transient
 // state is reset in a `useLayoutEffect` cleanup, which also runs when a kept
-// page is hidden.
-import { useLayoutEffect, useRef, useState } from "react";
+// page is hidden. MDN, Window: popstate event (read 2026-11-27): fired when
+// the history moves to another entry of the same document, as the back button
+// and `history.back()` do.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const NO_HOVER = "(hover: none)";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -62,6 +64,15 @@ export function ActivateOnTap({ className, children }: ActivateOnTapProps) {
     },
     [],
   );
+
+  // A page kept under what the link opened (the product panel, spec 007) is
+  // not unmounted: coming back to it through the history unlocks the card.
+  useEffect(() => {
+    if (!active) return;
+    const unlock = () => setActive(false);
+    window.addEventListener("popstate", unlock);
+    return () => window.removeEventListener("popstate", unlock);
+  }, [active]);
 
   function handleClickCapture(event: React.MouseEvent<HTMLDivElement>) {
     if (following.current) {

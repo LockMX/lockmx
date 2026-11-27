@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   buildSitemap,
   localizedPath,
+  productPath,
   publicPaths,
   shopSectionPath,
 } from "@/lib/site/public-paths";
@@ -20,6 +21,16 @@ describe("localizedPath", () => {
 describe("shopSectionPath", () => {
   test("is the shop path followed by the section", () => {
     expect(shopSectionPath("tyres")).toBe("/shop/tyres");
+  });
+});
+
+describe("productPath", () => {
+  test("is the products path followed by the handle", () => {
+    expect(productPath("example-rear-tyre")).toBe("/products/example-rear-tyre");
+  });
+
+  test("encodes a handle that is not plain text, so it stays one segment", () => {
+    expect(productPath("pneu/traseiro?")).toBe("/products/pneu%2Ftraseiro%3F");
   });
 });
 

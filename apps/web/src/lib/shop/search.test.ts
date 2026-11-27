@@ -3,7 +3,6 @@ import {
   MAX_SEARCH_LENGTH,
   matchesSearch,
   parseSearchQuery,
-  shopSearchPath,
 } from "@/lib/shop/search";
 
 describe("parseSearchQuery", () => {
@@ -46,11 +45,5 @@ describe("matchesSearch", () => {
   test("matches part of a word, without regard to case or accents", () => {
     expect(matchesSearch("Boné de exemplo", "BONE")).toBe(true);
     expect(matchesSearch("Pneu traseiro", "tras")).toBe(true);
-  });
-});
-
-describe("shopSearchPath", () => {
-  test("is the listing of the whole shop with the text in the address", () => {
-    expect(shopSearchPath("pneu & boné")).toBe("/shop?q=pneu+%26+bon%C3%A9");
   });
 });

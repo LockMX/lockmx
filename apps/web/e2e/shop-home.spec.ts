@@ -14,7 +14,7 @@ const locales = [
     next: "Seguinte",
     firstProduct: "Suporte de exemplo para capacetes",
     lastProduct: "Cabide de exemplo",
-    contactHref: "/pt/contact",
+    firstProductHref: "/pt/products/example-helmet-support",
   },
   {
     path: "/en",
@@ -28,7 +28,7 @@ const locales = [
     next: "Next",
     firstProduct: "Example helmet support",
     lastProduct: "Example hanger",
-    contactHref: "/en/contact",
+    firstProductHref: "/en/products/example-helmet-support",
   },
 ];
 
@@ -62,12 +62,12 @@ for (const locale of locales) {
       );
     });
 
-    test("an example card leads to the contact page", async ({ page }) => {
+    test("an example card leads to its product", async ({ page }) => {
       const link = carouselOf(page, locale.carousel).getByRole("link", {
         name: locale.firstProduct,
       });
 
-      await expect(link).toHaveAttribute("href", locale.contactHref);
+      await expect(link).toHaveAttribute("href", locale.firstProductHref);
     });
 
     test("the rotation control comes before the cards and pauses and resumes", async ({ page }) => {

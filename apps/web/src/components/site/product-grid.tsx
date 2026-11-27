@@ -10,8 +10,8 @@ type ProductGridProps = {
   products: ProductSummary[];
   /** The locale amounts are written in, for example `pt-PT`. */
   priceLocale: string;
-  /** Where every card leads, until each product has its own page. */
-  productHref: string;
+  /** The address of a product's page, from its handle. */
+  productHref: (handle: string) => string;
   labels: ProductSummaryCardLabels & { empty: string };
 };
 
@@ -38,7 +38,7 @@ export function ProductGrid({ title, products, priceLocale, productHref, labels 
               <ProductSummaryCard
                 product={product}
                 priceLocale={priceLocale}
-                href={productHref}
+                href={productHref(product.handle)}
                 imageSizes={IMAGE_SIZES}
                 labels={labels}
               />

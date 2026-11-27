@@ -3,7 +3,7 @@ import { FeaturedProducts } from "@/components/site/sections/featured-products";
 import { Hero, type HeroImage } from "@/components/site/sections/hero";
 import { ShopSections } from "@/components/site/sections/shop-sections";
 import { htmlLang } from "@/lib/i18n/config";
-import { contactPath, localizedPath, modularSystemPath, shopPath } from "@/lib/site/public-paths";
+import { localizedPath, modularSystemPath, productPath, shopPath } from "@/lib/site/public-paths";
 import { sectionIds } from "@/lib/site/sections";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
 import { getMessages } from "@/server/i18n/messages";
@@ -54,8 +54,7 @@ export default async function Home() {
         title={shop.featured.title}
         products={featuredProducts}
         priceLocale={htmlLang[locale]}
-        // Until the product pages exist, a card leads to the contact page.
-        productHref={localizedPath(locale, contactPath)}
+        productHref={(handle) => localizedPath(locale, productPath(handle))}
         labels={{
           carousel: shop.featured.carousel,
           empty: shop.featured.empty,

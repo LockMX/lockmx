@@ -32,7 +32,7 @@ function renderGrid(products: ProductSummary[]) {
       title="Produtos"
       products={products}
       priceLocale="pt-PT"
-      productHref="/pt/contact"
+      productHref={(handle) => `/pt/products/${handle}`}
       labels={labels}
     />,
   );
@@ -52,12 +52,13 @@ describe("ProductGrid", () => {
     ).toEqual(["Produto a", "Produto b"]);
   });
 
-  test("every card leads where it is told and says its stock", () => {
+  test("every card leads to the address of its product and says its stock", () => {
     const grid = renderGrid([product("a"), product("b", { availableForSale: false })]);
 
-    for (const link of within(grid).getAllByRole("link")) {
-      expect(link.getAttribute("href")).toBe("/pt/contact");
-    }
+    expect(within(grid).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/pt/products/a",
+      "/pt/products/b",
+    ]);
     expect(within(grid).getByText("Em stock")).toBeTruthy();
     expect(within(grid).getByText("Esgotado")).toBeTruthy();
   });

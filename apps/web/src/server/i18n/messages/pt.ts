@@ -162,6 +162,10 @@ export const pt = {
       compareAt: "Antes",
       current: "Agora",
     },
+    // The product opened in a panel over the page (spec 007).
+    panel: {
+      close: "Fechar",
+    },
     search: {
       label: "Pesquisar produtos",
       submit: "Pesquisar",

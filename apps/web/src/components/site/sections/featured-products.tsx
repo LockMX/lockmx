@@ -13,8 +13,8 @@ export type FeaturedProductsProps = {
   products: ProductSummary[];
   /** The locale amounts are written in, for example `pt-PT`. */
   priceLocale: string;
-  /** Where every card leads, until each product has its own page. */
-  productHref: string;
+  /** The address of a product's page, from its handle. */
+  productHref: (handle: string) => string;
   labels: ProductSummaryCardLabels & {
     /** The name of the carousel, which is not the title of the section. */
     carousel: string;
@@ -51,7 +51,7 @@ export function FeaturedProducts({
             key={product.id}
             product={product}
             priceLocale={priceLocale}
-            href={productHref}
+            href={productHref(product.handle)}
             imageSizes={IMAGE_SIZES}
             labels={labels}
           />

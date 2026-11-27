@@ -64,6 +64,21 @@ describe("ActivateOnTap", () => {
     expect(follow).toHaveBeenCalledOnce();
   });
 
+  // A page kept under a panel (spec 007, T1) is never unmounted: the history
+  // takes the visitor back to it.
+  test("unlocks when the history comes back to the page it was tapped on", () => {
+    setDevice();
+    const { link, element } = renderCard();
+
+    fireEvent.click(link);
+    act(() => vi.advanceTimersByTime(360));
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(element.hasAttribute("data-active")).toBe(false);
+  });
+
   test("follows the link once when it is tapped again while the effect plays", () => {
     setDevice();
     const { link } = renderCard();
