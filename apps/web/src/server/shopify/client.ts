@@ -15,6 +15,15 @@ export type FetchFunction = (input: string, init?: RequestInit) => Promise<Respo
 export type StorefrontRequest = {
   query: string;
   variables?: Record<string, unknown>;
+  /** "no-store" for the cart, which is the buyer's own (spec 007, T6). */
+  cache?: "force-cache" | "no-store";
+  /**
+   * The buyer's address, for a request made for the buyer (the cart): Shopify
+   * tells buyers and bots apart by it. Source, read 2026-11-27:
+   * https://shopify.dev/docs/api/storefront/latest, "Make server-side requests
+   * with a private access token" (`Shopify-Storefront-Buyer-IP`).
+   */
+  buyerIp?: string;
 };
 
 export type StorefrontError =
@@ -29,9 +38,9 @@ export type StorefrontResult<T> = { ok: true; data: T } | { ok: false; error: St
 // must not hold it for ever.
 const TIMEOUT_MS = 10_000;
 
-// Every read is for a page, and the pages refresh on a time basis (spec 005,
-// T9; no webhooks yet). A POST is only cached when asked to, and only a 200
-// answer is stored (bundled Next.js docs, 03-api-reference/04-functions/fetch.md,
+// A read for a page is cached, and the pages refresh on a time basis (spec
+// 005, T9; no webhooks yet). A POST is only cached when asked to, and only a
+// 200 answer is stored (bundled Next.js docs, 03-api-reference/04-functions/fetch.md,
 // `options.cache` and `options.next.revalidate`).
 export const REVALIDATE_SECONDS = 300;
 
@@ -53,11 +62,16 @@ function warnOnVersion(config: ShopifyConfig, response: Response): void {
   }
 }
 
+function caching({ cache = "force-cache" }: StorefrontRequest): RequestInit {
+  return cache === "no-store" ? { cache } : { cache, next: { revalidate: REVALIDATE_SECONDS } };
+}
+
 export async function storefrontQuery<T>(
   config: ShopifyConfig,
   request: StorefrontRequest,
   fetchFn: FetchFunction = fetch,
 ): Promise<StorefrontResult<T>> {
+  const { query, variables, buyerIp } = request;
   let response: Response;
   try {
     response = await fetchFn(endpoint(config), {
@@ -65,11 +79,11 @@ export async function storefrontQuery<T>(
       headers: {
         "Content-Type": "application/json",
         "Shopify-Storefront-Private-Token": config.privateToken,
+        ...(buyerIp && { "Shopify-Storefront-Buyer-IP": buyerIp }),
       },
-      body: JSON.stringify(request),
+      body: JSON.stringify(variables === undefined ? { query } : { query, variables }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: "force-cache",
-      next: { revalidate: REVALIDATE_SECONDS },
+      ...caching(request),
     });
   } catch {
     return { ok: false, error: { kind: "network" } };
