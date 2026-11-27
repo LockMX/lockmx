@@ -3,8 +3,8 @@
 // segment. Without it, the `notFound()` of the panel passes the not-found page
 // of the group, which holds only the page beside the slot, and Next.js shows
 // its bare 404 in place of the whole site.
+import { NotFoundView } from "@/components/site/not-found-view";
 import { ProductPanel } from "@/components/site/product-panel";
-import { ButtonLink } from "@/components/ui";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
 import { getMessages } from "@/server/i18n/messages";
 
@@ -15,10 +15,12 @@ export default async function ProductPanelNotFound() {
 
   return (
     <ProductPanel title={notFound.title} closeLabel={shop.panel.close}>
-      <div className="flex flex-col items-start gap-6">
-        <p className="text-md leading-body text-text-body">{notFound.message}</p>
-        <ButtonLink href={`/${locale}`}>{notFound.home}</ButtonLink>
-      </div>
+      <NotFoundView
+        title={notFound.title}
+        message={notFound.message}
+        homeLabel={notFound.home}
+        homeHref={`/${locale}`}
+      />
     </ProductPanel>
   );
 }

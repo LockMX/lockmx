@@ -31,6 +31,8 @@ export type ProductCardProps = Omit<
   stock?: ProductStock;
   /** The stock state in words, for example "In stock". */
   stockLabel: string;
+  /** Wraps the image box, for example in a `ViewTransition` that morphs it. */
+  wrapImage?: (imageBox: React.ReactNode) => React.ReactNode;
 } & (
     | { addLabel?: undefined; onAdd?: undefined }
     | {
@@ -66,10 +68,41 @@ export function ProductCard({
   stockLabel,
   addLabel,
   onAdd,
+  wrapImage,
   className,
   ...articleProps
 }: ProductCardProps) {
   const out = stock === "out";
+  const imageBox = (
+    <div className="relative aspect-4/3 overflow-hidden bg-surface-subtle">
+      {image ? (
+        <Image
+          src={image.src}
+          alt={image.alt ?? ""}
+          fill
+          sizes={image.sizes}
+          className={classNames(
+            "object-cover transition-transform duration-(--duration-slow) motion-safe:locked:scale-103",
+            out && "grayscale",
+          )}
+        />
+      ) : (
+        <div
+          data-product-placeholder
+          className="absolute inset-0 grid place-items-center text-ink-300"
+        >
+          <Icon name="image" size="lg" />
+        </div>
+      )}
+      {/* Before the badge, so the badge is drawn over it. */}
+      <span aria-hidden="true" className="lock-brackets locked:lock-brackets-on" />
+      {badge && (
+        <Badge tone="accent" variant="solid" shape="slant" className="absolute top-3 left-3">
+          {badge}
+        </Badge>
+      )}
+    </div>
+  );
 
   return (
     <article
@@ -79,34 +112,7 @@ export function ProductCard({
         className,
       )}
     >
-      <div className="relative aspect-4/3 overflow-hidden bg-surface-subtle">
-        {image ? (
-          <Image
-            src={image.src}
-            alt={image.alt ?? ""}
-            fill
-            sizes={image.sizes}
-            className={classNames(
-              "object-cover transition-transform duration-(--duration-slow) motion-safe:locked:scale-103",
-              out && "grayscale",
-            )}
-          />
-        ) : (
-          <div
-            data-product-placeholder
-            className="absolute inset-0 grid place-items-center text-ink-300"
-          >
-            <Icon name="image" size="lg" />
-          </div>
-        )}
-        {/* Before the badge, so the badge is drawn over it. */}
-        <span aria-hidden="true" className="lock-brackets locked:lock-brackets-on" />
-        {badge && (
-          <Badge tone="accent" variant="solid" shape="slant" className="absolute top-3 left-3">
-            {badge}
-          </Badge>
-        )}
-      </div>
+      {wrapImage ? wrapImage(imageBox) : imageBox}
       <div className="flex flex-1 flex-col gap-2 p-4">
         {category && (
           <span className="text-2xs font-bold tracking-label text-text-muted uppercase">

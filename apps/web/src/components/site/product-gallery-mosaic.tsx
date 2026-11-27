@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { useId } from "react";
+import { Fragment, useId } from "react";
+import { PhotoMorph } from "@/components/site/photo-morph";
 import { Icon, ScrollRegion } from "@/components/ui";
 import { classNames } from "@/components/ui/class-names";
 import type { ProductImage } from "@/lib/shop/product";
@@ -15,6 +16,8 @@ type ProductGalleryMosaicProps = {
   title: string;
   images: readonly ProductImage[];
   labels: ProductGalleryMosaicLabels;
+  /** The name the first photo shares with the card it opened from (T4). */
+  firstPhotoTransitionName?: string;
 };
 
 // Half of the page from 1024 px, where the mosaic takes the left of the grid;
@@ -36,8 +39,20 @@ function photoName(labels: ProductGalleryMosaicLabels, title: string, index: num
  * sideways. A product without photos shows the neutral placeholder of the
  * cards.
  */
-export function ProductGalleryMosaic({ title, images, labels }: ProductGalleryMosaicProps) {
+export function ProductGalleryMosaic({
+  title,
+  images,
+  labels,
+  firstPhotoTransitionName,
+}: ProductGalleryMosaicProps) {
   const nameId = useId();
+  // The first photo morphs from the card's: the same name on both.
+  const first = (photo: React.ReactNode) =>
+    firstPhotoTransitionName ? (
+      <PhotoMorph name={firstPhotoTransitionName}>{photo}</PhotoMorph>
+    ) : (
+      photo
+    );
 
   return (
     <div>
@@ -50,24 +65,29 @@ export function ProductGalleryMosaic({ title, images, labels }: ProductGalleryMo
         className="flex snap-x snap-mandatory gap-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:overflow-visible"
       >
         {images.length === 0 ? (
-          <div data-photo className={classNames(PHOTO, "w-full lg:col-span-2")}>
-            <div data-product-placeholder className="absolute inset-0 grid place-items-center text-ink-300">
-              <Icon name="image" size="lg" />
-            </div>
-          </div>
+          first(
+            <div data-photo className={classNames(PHOTO, "w-full lg:col-span-2")}>
+              <div data-product-placeholder className="absolute inset-0 grid place-items-center text-ink-300">
+                <Icon name="image" size="lg" />
+              </div>
+            </div>,
+          )
         ) : (
-          images.map((image, index) => (
-            <div key={image.url} data-photo className={classNames(PHOTO, index === 0 && "lg:col-span-2")}>
-              <Image
-                src={image.url}
-                alt={image.altText ?? photoName(labels, title, index, images.length)}
-                fill
-                sizes={index === 0 ? SIZES.wide : SIZES.half}
-                preload={index === 0}
-                className="object-cover"
-              />
-            </div>
-          ))
+          images.map((image, index) => {
+            const photo = (
+              <div key={image.url} data-photo className={classNames(PHOTO, index === 0 && "lg:col-span-2")}>
+                <Image
+                  src={image.url}
+                  alt={image.altText ?? photoName(labels, title, index, images.length)}
+                  fill
+                  sizes={index === 0 ? SIZES.wide : SIZES.half}
+                  preload={index === 0}
+                  className="object-cover"
+                />
+              </div>
+            );
+            return index === 0 ? <Fragment key={image.url}>{first(photo)}</Fragment> : photo;
+          })
         )}
       </ScrollRegion>
     </div>

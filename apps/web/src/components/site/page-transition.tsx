@@ -11,18 +11,7 @@
 // active segments below the layout, without the query).
 import { useSelectedLayoutSegments } from "next/navigation";
 import { useState, ViewTransition } from "react";
-
-// The slot of the marketing layout that holds the product panel.
-const PANEL_SLOT = "modal";
-
-// The slot shows an intercepted page, `(.)products/...`: a product is open in
-// the panel. Every other page of the slot is empty. The segments Next.js 16.3
-// gives for the slot start with a marker of its own (seen in the browser:
-// `["(__SLOT__)", "(.)products", "example-rear-tyre"]`), so the interception
-// is looked for in any of them.
-function isPanelOpen(slotSegments: string[]): boolean {
-  return slotSegments.some((segment) => segment.startsWith("(."));
-}
+import { openProductHandle, PANEL_SLOT } from "@/components/site/open-product";
 
 /**
  * Crossfades the content of the page when the page changes. Follows the
@@ -40,7 +29,7 @@ function isPanelOpen(slotSegments: string[]): boolean {
  */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const page = useSelectedLayoutSegments().join("/");
-  const panelOpen = isPanelOpen(useSelectedLayoutSegments(PANEL_SLOT));
+  const panelOpen = openProductHandle(useSelectedLayoutSegments(PANEL_SLOT)) !== undefined;
   // `generation` counts the boundaries: a new page gets the next one, unless
   // it was reached from under the panel. A count and not the page, so a later
   // return to the page the panel was over is still a new boundary.

@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { ProductGalleryMosaic } from "@/components/site/product-gallery-mosaic";
 
 const labels = { photos: "Fotografias", photo: "{title}, fotografia {index} de {total}" };
@@ -10,7 +10,24 @@ const images = [
   { url: "https://cdn.shopify.com/s/files/1/c.jpg" },
 ];
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("ProductGalleryMosaic", () => {
+  // In the panel, outside the Safari engine (spec 007, T4). The global test
+  // setup draws a `ViewTransition` as an element with its name.
+  test("gives the first photo, and only it, the name it shares with the card", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 AppleWebKit/537.36 Chrome/131.0.0.0");
+    const { container } = render(
+      <ProductGalleryMosaic title="Cabide" images={images} labels={labels} firstPhotoTransitionName="product-photo-cabide" />,
+    );
+
+    const named = container.querySelectorAll('[data-view-transition="product-photo-cabide"] [data-photo]');
+    expect(named).toHaveLength(1);
+    expect(named[0]).toBe(container.querySelector("[data-photo]"));
+  });
+
   test("shows every photo, in order, the first one wide", () => {
     const { container } = render(<ProductGalleryMosaic title="Cabide" images={images} labels={labels} />);
 

@@ -58,6 +58,7 @@ The display face is loaded only as italic at 700, 800 and 900 (ADR 0011). Anothe
 
 - Spacing is a scale built on `--space-1` (4px at the default font size) and its multiples, in `rem`. Tailwind's numeric spacing utilities multiply `--space-1`, so `gap-3` is `--space-3`.
 - The page container is `--container-max` wide with a `--container-pad` gutter; the sticky header is `--header-height` tall. Both the gutter and the header have a mobile value and a desktop value that starts at Tailwind's `sm` breakpoint.
+- `--height-panel` (88dvh) is the height of the product panel from 1024 px, the page darkened above and below it; below 1024 px the panel fills the screen (spec 007, T4).
 - Components are fluid. Layouts are checked at 320, 768, 1024 and 1440 px.
 
 ## Radii
@@ -81,6 +82,7 @@ Quick and mechanical, with one signature: the slant locks into place (spec 006, 
 - `--duration-bar` (260 ms) for the slant bar under a link (`link-bar`); the bar of a new page waits `--delay-bar` for the old one to empty.
 - `--duration-lock` (360 ms) with `--ease-lock`, a short overshoot, for the corner brackets that lock onto a card (`lock-brackets`) and the arrow of a large card; the image zoom stays at `--duration-slow`. It is the only overshoot of the site. On a device without hover a tapped card plays it before its link is followed (`ActivateOnTap`).
 - `--duration-page` (240 ms) for the crossfade between pages (`PageTransition`); a change of query only does not animate.
+- `--duration-slow` with `--ease-out` for the product panel (spec 007, T4): the card's photo morphs into the panel's first photo (`::view-transition-group(.morph)`); in the Safari engine, where the morph is left out, the panel rises in (`panel-rise`). Closing it does not animate.
 - Fades, slides, scale and the lock-in only: no shake, no bounce, nothing that moves while the page scrolls. `globals.css` removes transitions, animations and their delays when the reader asks for reduced motion.
 
 ## Stacking

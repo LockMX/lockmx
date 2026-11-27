@@ -20,6 +20,15 @@ function card(): HTMLElement {
 }
 
 describe("ProductCard", () => {
+  test("wraps the image box, and only it, when asked to", () => {
+    const { container } = render(
+      <ProductCard {...PRODUCT} image={IMAGE} wrapImage={(imageBox) => <div data-wrapper>{imageBox}</div>} />,
+    );
+
+    expect(container.querySelector("[data-wrapper] img")).not.toBeNull();
+    expect(within(card()).getByRole("link").closest("[data-wrapper]")).toBeNull();
+  });
+
   test("is an article whose title is a level 3 heading with the link to the product", () => {
     render(<ProductCard {...PRODUCT} />);
     const heading = within(card()).getByRole("heading", { level: 3 });

@@ -1,5 +1,6 @@
 import "server-only";
 import type { Metadata } from "next";
+import type { ProductViewLabels } from "@/components/site/product-view";
 import { cache } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { descriptionText } from "@/lib/shop/description";
@@ -9,6 +10,7 @@ import { exampleProduct } from "@/server/shop/example-catalogue";
 import { getShopifyConfig } from "@/server/shopify/config";
 import { readProduct } from "@/server/shopify/product";
 import { getMessages } from "@/server/i18n/messages";
+import type { Messages } from "@/server/i18n/messages/pt";
 import { buildPageMetadata } from "@/server/site/page-metadata";
 
 // The product a page shows (spec 007, T2). The page asks here and does not
@@ -51,4 +53,14 @@ export async function productRouteMetadata(locale: Locale, handle: string): Prom
   if (!product) return {};
   const { metadata } = await getMessages(locale);
   return productMetadata(locale, product, metadata.description);
+}
+
+// The strings of the product view, for the page and the panel.
+export function productViewLabels(shop: Messages["shop"]): ProductViewLabels {
+  return {
+    ...shop.productPage,
+    example: shop.featured.example,
+    compareAt: shop.product.compareAt,
+    current: shop.product.current,
+  };
 }
