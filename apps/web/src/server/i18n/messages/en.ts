@@ -156,6 +156,10 @@ export const en: Messages = {
       compareAt: "Was",
       current: "Now",
     },
+    // The product opened in a panel over the page (spec 007).
+    panel: {
+      close: "Close",
+    },
     search: {
       label: "Search products",
       submit: "Search",

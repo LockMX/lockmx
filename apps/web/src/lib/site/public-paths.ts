@@ -30,6 +30,16 @@ export function shopSectionPath(section: string): string {
   return `${shopPath}/${section}`;
 }
 
+// The page of one product (spec 007, decision 8). Not under `/shop`, where a
+// product and a section with the same handle would fight for the address.
+export const productsPath = "/products";
+
+// "example-rear-tyre" gives "/products/example-rear-tyre". The handle is the
+// store's text, so it is encoded to stay one segment of the address.
+export function productPath(handle: string): string {
+  return `${productsPath}/${encodeURIComponent(handle)}`;
+}
+
 // The address of a page in a locale: "/" gives "/pt", "/company" gives "/pt/company".
 export function localizedPath(locale: Locale, path: string): string {
   const segments = path.split("/").filter(Boolean);

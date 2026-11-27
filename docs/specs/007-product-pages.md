@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. No task started yet.
+- Status: approved by the owner on 2026-11-27. In progress: T1 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -208,6 +208,20 @@ Added by this spec:
   - a tapped card on a device without hover still plays its lock-in before opening (`ActivateOnTap`).
 - Tests: unit tests for `productPath` and the card links. End-to-end in both locales for every criterion above, on example data.
 - Commit: `feat: add product addresses and the product panel route`
+- Notes (2026-11-27):
+  - Matcher: `@modal/(.)products/[handle]`. Neither the `(marketing)` group nor the slot is a segment, so the product page is on the slot's level. Proved from `/`, `/shop`, `/shop/tyres` (the deepest origin) and a search suggestion.
+  - The slot has an empty `default.tsx`, an empty `page.tsx` (the home page, which a catch-all does not match) and an empty `[...rest]/page.tsx`. The catch-all takes the group's own name: `[...catchAll]` beside the group's `[...rest]` failed the build as an ambiguous route.
+  - `notFound()` in the slot passes the group's `not-found.tsx`, which holds only the page beside the slot, and Next.js showed its bare "404" in place of the whole site. The intercepting segment has its own `not-found.tsx`: the not-found message in the panel, with its link home.
+  - Until T2, the page finds the product by its handle in the listing of the whole shop (`findShopProduct`).
+  - The panel is the `Dialog` primitive (`size="lg"`) in `product-panel.tsx`, every way of closing calling `router.back()`. Extending the primitive or not is still T4's decision.
+  - Files outside the planned list: `app/[lang]/(marketing)/page.tsx` (the featured carousel's links), `server/shop/search-suggestions.ts` (where a suggestion's address is built; `use-shop-suggestions.ts` did not change), `server/shop/shop-listing.ts`, `components/site/page-transition.tsx`, `components/site/product-panel.tsx`, `components/ui/core/activate-on-tap.tsx`, the dictionaries (`shop.panel.close`), `e2e/shop-home.spec.ts`. `shopSearchPath` lost its only use and was removed.
+  - `PageTransition` was keyed by the address, so opening the panel remounted the page behind it. It is keyed by the segments under the layout (`useSelectedLayoutSegments`), which stay while the panel is open. The slot is rendered outside the crossfade.
+  - WebKit crash: a modal dialog leaving the top layer during a view transition crashed Playwright's WebKit on Windows (desktop and the iPhone project), also when the dialog was closed before being removed. A transition with the dialog open did not. React starts a view transition whenever a `ViewTransition` boundary is inserted or removed, even with `"none"` as its animation (`trackEnterViewTransitions` in the `react-dom` bundled with Next.js). So a page left from under the open panel keeps the boundary's key (a count of boundaries, not the page, so a later return to the page the panel was over still crossfades), and no transition starts; the end-to-end tests count the calls (none from the panel, one for an ordinary link). Real Safari and WebKit on Linux (CI) are not verified.
+  - Input to T4: the photo growing back into the card is a view transition that runs while the modal leaves the top layer, the case that crashed. The morph of decision 6 and the choice of the dialog are decided with that in mind.
+  - The panel of a product has no link of its own yet, and the page behind it is inert. Leaving it for another page is tested through the history (`history.go(-2)`), and leaving it through a link with the not-found panel's link home.
+  - `ActivateOnTap` unlocked a card only when its page was unmounted. A page kept under the panel is not, so a tapped card stayed locked after the panel closed. It also unlocks on `popstate`, which the back button and `router.back()` fire.
+  - `params.handle` arrives decoded: `/pt/products/%65xample-rear-tyre` gave 200 (`next start`, 2026-11-27), so a handle with accents is compared as the store gives it.
+  - `products/[handle]` and the intercepting route render on demand, like `shop/[category]`; every other page kept its marker in the build output.
 
 ### T2. Product detail data
 - Description:

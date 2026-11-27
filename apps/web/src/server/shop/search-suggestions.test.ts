@@ -32,8 +32,8 @@ describe("with the example data", () => {
   test("suggests the sections, then the products, whose names contain the text", async () => {
     expect(await getSearchSuggestions("pt", "pneu")).toEqual([
       { kind: "section", label: "Pneus", href: "/pt/shop/tyres" },
-      { kind: "product", label: "Pneu traseiro de exemplo", href: "/pt/shop?q=Pneu+traseiro+de+exemplo" },
-      { kind: "product", label: "Pneu dianteiro de exemplo", href: "/pt/shop?q=Pneu+dianteiro+de+exemplo" },
+      { kind: "product", label: "Pneu traseiro de exemplo", href: "/pt/products/example-rear-tyre" },
+      { kind: "product", label: "Pneu dianteiro de exemplo", href: "/pt/products/example-front-tyre" },
     ]);
   });
 
@@ -64,7 +64,7 @@ describe("with the store connected", () => {
 
     expect(await getSearchSuggestions("en", "  modular ")).toEqual([
       { kind: "section", label: "Modular Supports", href: "/en/shop/modular-supports" },
-      { kind: "product", label: "Suporte Modular de Botas", href: "/en/shop?q=Suporte+Modular+de+Botas" },
+      { kind: "product", label: "Suporte Modular de Botas", href: "/en/products/boot-rack" },
     ]);
     expect(readSuggestions).toHaveBeenCalledWith(config, "en", "modular");
   });
@@ -82,17 +82,6 @@ describe("with the store connected", () => {
     vi.mocked(readSuggestions).mockResolvedValue(null);
 
     expect(await getSearchSuggestions("pt", "pneu")).toEqual([]);
-  });
-
-  test("a product whose title is too long to be a search leads to the text typed", async () => {
-    vi.mocked(readSuggestions).mockResolvedValue({
-      collections: [],
-      products: [{ handle: "long", title: "Suporte ".repeat(20).trim() }],
-    });
-
-    const [suggestion] = await getSearchSuggestions("pt", "suporte");
-
-    expect(suggestion?.href).toBe("/pt/shop?q=suporte");
   });
 
   test.each([null, "", " ", "a", "x".repeat(101), 3])(

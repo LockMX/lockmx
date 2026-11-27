@@ -1,5 +1,7 @@
 // Source: 01-app/03-api-reference/03-file-conventions/route-groups.md (bundled Next.js docs):
 // the group gives its pages this layout without changing their address.
+// parallel-routes.md, "Modals": the `modal` slot holds the product panel
+// (spec 007), rendered beside the page.
 import { ErrorMessagesProvider } from "@/components/site/error-messages";
 import { PageTransition } from "@/components/site/page-transition";
 import { SectionFocus } from "@/components/site/section-focus";
@@ -21,8 +23,14 @@ import { getMessages } from "@/server/i18n/messages";
 
 const MAIN_ID = "main";
 
+type MarketingLayoutProps = {
+  children: React.ReactNode;
+  /** A product opened over the page, or nothing. */
+  modal: React.ReactNode;
+};
+
 // The shell of every public page: skip link, header, main content and footer.
-export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+export default async function MarketingLayout({ children, modal }: MarketingLayoutProps) {
   const locale = await getCurrentLocale();
   const { navigation, header, footer, legal, languageSwitcher, error, contact } =
     await getMessages(locale);
@@ -83,6 +91,8 @@ export default async function MarketingLayout({ children }: { children: React.Re
         copyright={copyright}
         credits={footer.credits}
       />
+      {/* Outside the page's crossfade: the panel opens over the page and leaves it as it was. */}
+      {modal}
     </>
   );
 }

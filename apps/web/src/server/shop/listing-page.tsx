@@ -8,7 +8,7 @@ import { htmlLang } from "@/lib/i18n/config";
 import { AVAILABILITY_PARAM, parseAvailability } from "@/lib/shop/listing-filters";
 import type { ShopSectionEntry } from "@/lib/shop/product";
 import { SEARCH_PARAM, parseSearchQuery } from "@/lib/shop/search";
-import { contactPath, localizedPath, shopPath, shopSectionPath } from "@/lib/site/public-paths";
+import { localizedPath, productPath, shopPath, shopSectionPath } from "@/lib/site/public-paths";
 import { getCurrentLocale } from "@/server/i18n/current-locale";
 import { getMessages } from "@/server/i18n/messages";
 import { getShopProducts, getShopSections } from "@/server/shop/shop-listing";
@@ -94,8 +94,7 @@ export async function ShopListingPage({ section, searchParams }: ShopListingPage
           title={shop.listing.products}
           products={products}
           priceLocale={htmlLang[locale]}
-          // Until the product pages exist, a card leads to the contact page.
-          productHref={localizedPath(locale, contactPath)}
+          productHref={(handle) => localizedPath(locale, productPath(handle))}
           labels={{
             empty: query ? shop.listing.noMatch : shop.listing.empty,
             example: shop.featured.example,

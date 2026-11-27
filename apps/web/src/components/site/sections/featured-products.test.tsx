@@ -35,7 +35,7 @@ const PROPS: Omit<FeaturedProductsProps, "products"> = {
   eyebrow: "Produtos",
   title: "Destaques",
   priceLocale: "pt-PT",
-  productHref: "/pt#contact",
+  productHref: (handle) => `/pt/products/${handle}`,
   labels: {
     carousel: "Produtos em destaque",
     empty: "Sem produtos",
@@ -92,13 +92,15 @@ describe("FeaturedProducts", () => {
     ).toBe("carrossel");
   });
 
-  test("has one card per product, each with an h3 that links where it is told", () => {
+  test("has one card per product, each with an h3 that links to its product", () => {
     renderSection();
 
     expect(cards()).toHaveLength(2);
-    for (const [index, title] of ["Suporte", "Pneu"].entries()) {
+    for (const [index, [title, handle]] of [["Suporte", "support"], ["Pneu", "tyre"]].entries()) {
       const heading = within(cards()[index]).getByRole("heading", { level: 3, name: title, hidden: true });
-      expect(within(heading).getByRole("link", { hidden: true }).getAttribute("href")).toBe("/pt#contact");
+      expect(within(heading).getByRole("link", { hidden: true }).getAttribute("href")).toBe(
+        `/pt/products/${handle}`,
+      );
     }
   });
 
