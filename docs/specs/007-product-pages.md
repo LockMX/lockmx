@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: draft (2026-11-27), waiting for the owner's approval. Nothing is implemented before it.
+- Status: approved by the owner on 2026-11-27. No task started yet.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -104,9 +104,9 @@ Read at the start of the task that needs them, cited in its notes:
    - "Qual a tua viatura?", with no list of vehicles under it;
    - "Outra viatura" prepares a quote email.
 
-### Proposals for the owner's approval
+### Proposals approved with the spec
 
-These come from the spec, not from the owner. Approving the spec approves them.
+These came from the spec, not from the owner. The owner approved them with the spec on 2026-11-27.
 
 8. **Address** `/products/<handle>`. `/shop/<handle>` is taken by the sections (`shop/[category]`), and a product and a section with the same handle would fight for it. English structure, Portuguese handles allowed (spec 005, decision 15).
 9. **The cart is the existing `/cart` page.**
