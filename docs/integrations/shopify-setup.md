@@ -137,6 +137,20 @@ In order. "Client" means the decision or data is the client's; "Owner" is the de
 - **Translations** of title, description and options for EN, with Translate & Adapt.
 - **Publishing:** a product only reaches our frontend when it is published to the Headless channel (sales channel availability on the product). (Verified, Headless management page: the channel supports product publishing.)
 - **Metafields** (extra fields such as compatible vans) work, but Collective is incompatible with metafields (verified): imported supplier products would not carry them.
+- **The product page's metafields** (spec 007, decisions 12 and 14), on the client's own products. Each one is a definition, created once, and then a value on each product. Steps from the Help Center (read 2026-11-27: "Creating custom metafield definitions", "Adding values to metafields", "Metafield types"):
+  1. Create the definition: Settings, "Metafields and metaobjects", Products, "Add definition". Shopify also offers "Add definition" from the Metafields section at the bottom of a product.
+  2. Fill in its Name, and replace the "Namespace and key" Shopify writes from the name (`custom.<name>`) with the exact one below. It cannot be changed after saving: a wrong one is deleted and created again.
+  3. Choose the type below with "Select type". For a list, change "One value" to "List of values".
+  4. Tick **"Storefronts"**. It is off by default, and without it the site reads nothing.
+  5. Save. Then on a product, in its Metafields section, add the value and save the product.
+
+  | Name (free) | Namespace and key | Type | Value |
+  | --- | --- | --- | --- |
+  | Feito por medida | `lockmx.made_to_measure` | True or false | True for a product made for the buyer's vehicle. Its variants are then the vehicles already made, under one option. |
+  | Características principais | `lockmx.highlights` | Single line text, list of values | One short text per entry. |
+  | Especificações | `lockmx.specifications` | Single line text, list of values | One `Label: value` per entry, for example `Peso: 1,2 kg`. An entry without a colon is not shown. |
+
+  Not confirmed on the help pages: whether the admin accepts the `lockmx` namespace (only `custom` is shown; `$app` and the `shopify--` prefix are reserved), and how the entries of a list are typed in. Create the first definition and check it before the other two. A changed namespace or key changes `METAFIELDS` in `server/shopify/product.ts`.
 - **Images:** the client's photographs, with the right to use them.
 
 ## The Headless channel
