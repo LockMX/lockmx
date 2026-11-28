@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T11 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T12 done; T13 waits for the supplier.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -518,6 +518,10 @@ Added by this spec:
 - Acceptance criteria: every new module and admin step is described where the docs index says it belongs.
 - Tests: no tests, documentation only.
 - Commit: `docs: record the product pages and the cart`
+- Notes (2026-11-28):
+  - `../architecture.md` and `../design/components.md` were updated with each task. The metafield definitions and the cart scopes were already in `../integrations/shopify-setup.md` (T2 and T6).
+  - New: `../compliance/cookies.md`, the inventory of the cart cookie. Whether it is exempt from consent is left open (open point 6), not answered.
+  - New: `../checklists/05-product-pages.md`.
 
 ### T13. Compatibility with bikes (waits for the supplier)
 - Description: show the bikes a product fits, in the buying column, from the field the supplier's answer names (open point 1). Hidden when a product has none.
