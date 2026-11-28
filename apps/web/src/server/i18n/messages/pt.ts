@@ -247,6 +247,30 @@ export const pt = {
           unavailable: "Não foi possível falar com a loja. Tenta outra vez.",
         },
       },
+      // "Outra viatura" (T10): the quote is a prepared email.
+      quote: {
+        intro: "Ainda não fizemos este produto para a tua viatura. Diz-nos qual é e preparamos um orçamento.",
+        make: "Marca",
+        model: "Modelo",
+        year: "Ano",
+        notes: "Notas",
+        required: "Obrigatório",
+        // {fields} lists what is missing.
+        missing: "Falta preencher: {fields}",
+        prepare: "Preparar email",
+        prepared: "O teu email está pronto. Se não abriu, copia o texto e envia-o para {to}:",
+        copy: "Copiar texto",
+        copied: "Copiado",
+        email: {
+          subject: "Pedido de orçamento: {product}",
+          product: "Produto",
+          sku: "Ref.",
+          make: "Marca",
+          model: "Modelo",
+          year: "Ano",
+          notes: "Notas",
+        },
+      },
       viewer: {
         name: "Fotografias de {title}",
         counter: "{index} de {total}",

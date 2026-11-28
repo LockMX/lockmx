@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T9 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T10 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -482,6 +482,12 @@ Added by this spec:
   - the notice is present for a made-to-measure product when its text exists.
 - Tests: unit tests for the email builder (encoding, empty fields) and the form.
 - Commit: `feat: add the quote email for vehicles not made yet`
+- Notes (2026-11-27):
+  - The email goes to the contact address (`lib/site/contact.ts`, `crew@lockmx.com`), as open point 5 says until the client names another.
+  - The subject and the body are built by `lib/shop/quote-email.ts` and percent-encoded in the `mailto:` address (RFC 6068), line breaks as CRLF. The body holds the product, its reference and only what the visitor typed; an empty answer is left out. The reference is the one all the variants share, or none (`sharedSku`).
+  - Make and model are required. The form says what is missing, in one alert and beside each field, and prepares nothing until both are there. Once prepared, the text of the email is shown with "Copiar texto", for a visitor with no email app.
+  - **The no-withdrawal notice is not built:** the client's text does not exist yet (open point 5), and no legal text is written here. It joins the buying column when the text arrives.
+  - The end-to-end test checks the form and its validation; opening the email app is not checked in a browser, only in the unit tests (`open-email.ts` is replaced there).
 
 ### T11. Sitemap of the shop
 - Description:

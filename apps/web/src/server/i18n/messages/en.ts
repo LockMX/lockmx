@@ -241,6 +241,30 @@ export const en: Messages = {
           unavailable: "The shop could not be reached. Please try again.",
         },
       },
+      // "Another vehicle" (T10): the quote is a prepared email.
+      quote: {
+        intro: "We have not made this product for your vehicle yet. Tell us which it is and we will prepare a quote.",
+        make: "Make",
+        model: "Model",
+        year: "Year",
+        notes: "Notes",
+        required: "Required",
+        // {fields} lists what is missing.
+        missing: "Still to fill in: {fields}",
+        prepare: "Prepare the email",
+        prepared: "Your email is ready. If it did not open, copy the text and send it to {to}:",
+        copy: "Copy the text",
+        copied: "Copied",
+        email: {
+          subject: "Quote request: {product}",
+          product: "Product",
+          sku: "Ref.",
+          make: "Make",
+          model: "Model",
+          year: "Year",
+          notes: "Notes",
+        },
+      },
       viewer: {
         name: "Photos of {title}",
         counter: "{index} of {total}",
