@@ -20,8 +20,8 @@ export const publicPaths: readonly string[] = [
   returnPolicyPath,
 ];
 
-// The shop joins the sitemap with the product pages spec (spec 005, "Still
-// open"); until then it is left out.
+// The shop, its sections and its products join the sitemap from the store,
+// never from example data (`server/shop/sitemap-entries.ts`, spec 007, T11).
 export const shopPath = "/shop";
 export const cartPath = "/cart";
 

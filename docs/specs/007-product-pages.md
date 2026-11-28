@@ -1,6 +1,6 @@
 # 007. Product pages and the cart
 
-- Status: approved by the owner on 2026-11-27. In progress: T1 to T10 done.
+- Status: approved by the owner on 2026-11-27. In progress: T1 to T11 done.
 - Idea: `../ideas/product-pages.md`
 - Decisions: `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0016-search-rate-limit.md`, `../decisions/0013-e2e-test-runner.md`, `../decisions/0010-icons-lucide.md`
 
@@ -501,6 +501,11 @@ Added by this spec:
   - a failed read keeps the rest of the sitemap.
 - Tests: unit tests with a double for the store read. End-to-end on the sitemap.
 - Commit: `feat: add the shop to the sitemap`
+- Notes (2026-11-28):
+  - `server/shop/sitemap-entries.ts` gives the shop, the sections of the `shop` menu and every product the storefront reads, in Portuguese: the handles are the same in both languages (open point 9). The sitemap adds them to the public pages, in both locales, with language alternates.
+  - Without the store there are none, so example data never enters the sitemap. The end-to-end tests run without the store: `e2e/shop-listing.spec.ts` keeps checking that `/shop` is not in the sitemap, now named for that case. The sitemap with the store is covered by unit tests with doubles of the two reads.
+  - A failed read leaves only its own part out: the shop stays with the other part.
+  - The reads are the cached page reads of `client.ts`; at most 250 products (open point 9, pagination).
 
 ### T12. Documentation and checklist
 - Description: update the docs that describe what this spec built:

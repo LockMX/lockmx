@@ -265,7 +265,9 @@ for (const locale of locales) {
       ).toHaveText(locale.noMatch);
     });
 
-    test("has its own title and canonical address, and is not in the sitemap", async ({
+    // The shop joins the sitemap from the store only (spec 007, T11); the
+    // test server runs on example data.
+    test("has its own title and canonical address, and is not in the sitemap without the store", async ({
       page,
       request,
     }) => {
