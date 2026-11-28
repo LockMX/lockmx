@@ -45,6 +45,11 @@ const locales = [
       chooseSize: "Escolhe: Medida",
       onOrderSize: "80/100-21",
       notForSale: "Esta opção não está à venda.",
+      vehicle: "Qual a tua viatura?",
+      otherVehicle: "Outra viatura",
+      prepare: "Preparar email",
+      make: "Marca",
+      missing: "Falta preencher: Marca, Modelo",
     },
   },
   {
@@ -88,6 +93,11 @@ const locales = [
       chooseSize: "Choose: Size",
       onOrderSize: "80/100-21",
       notForSale: "This option is not for sale.",
+      vehicle: "What is your vehicle?",
+      otherVehicle: "Another vehicle",
+      prepare: "Prepare the email",
+      make: "Make",
+      missing: "Still to fill in: Make, Model",
     },
   },
 ];
@@ -815,6 +825,26 @@ for (const locale of locales) {
       await page.goto(helmetAddress);
 
       await expect(page.locator("[data-buy-bar]")).toBeHidden();
+    });
+  });
+
+  // "Outra viatura" (spec 007, T10), on the example made to measure.
+  test.describe(`${locale.path} quote for a vehicle not made yet`, () => {
+    test("asks for the vehicle, and 'Outra viatura' shows the quote form, which says what is missing", async ({
+      page,
+    }) => {
+      await page.goto(`${locale.path}/products/example-boot-support`);
+      const vehicles = page.getByRole("group", { name: locale.buy.vehicle });
+
+      await expect(vehicles.getByRole("radio").last()).toHaveAccessibleName(locale.buy.otherVehicle);
+      await vehicles.getByRole("radio", { name: locale.buy.otherVehicle }).check();
+
+      const prepare = page.getByRole("button", { name: locale.buy.prepare });
+      await expect(prepare).toBeVisible();
+      await expect(page.getByRole("button", { name: locale.buy.add })).toHaveCount(0);
+      await prepare.click();
+      await expect(page.getByRole("alert").filter({ hasText: locale.buy.missing })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: new RegExp(locale.buy.make) })).toBeVisible();
     });
   });
 }

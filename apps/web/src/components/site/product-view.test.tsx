@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { ProductView, type ProductViewLabels } from "@/components/site/product-view";
 import type { ProductDetail, ProductVariant } from "@/lib/shop/product";
@@ -42,6 +43,28 @@ const labels: ProductViewLabels = {
       "invalid-item": "Não pode ser adicionado.",
       "too-many": "No máximo 10.",
       unavailable: "Não foi possível.",
+    },
+  },
+  quote: {
+    intro: "Diz-nos a tua viatura.",
+    make: "Marca",
+    model: "Modelo",
+    year: "Ano",
+    notes: "Notas",
+    required: "Obrigatório",
+    missing: "Falta preencher: {fields}",
+    prepare: "Preparar email",
+    prepared: "Envia para {to}:",
+    copy: "Copiar texto",
+    copied: "Copiado",
+    email: {
+      subject: "Pedido de orçamento: {product}",
+      product: "Produto",
+      sku: "Ref.",
+      make: "Marca",
+      model: "Modelo",
+      year: "Ano",
+      notes: "Notas",
     },
   },
   viewer: {
@@ -230,5 +253,30 @@ describe("ProductView, the details", () => {
     );
     expect(levels[0]).toBe(1);
     levels.slice(1).forEach((level, index) => expect(level - levels[index]!).toBeLessThanOrEqual(1));
+  });
+});
+
+// "Outra viatura" (T10).
+describe("ProductView, a product made to measure", () => {
+  test("offers the quote email for a vehicle not made yet", async () => {
+    view(
+      product({
+        madeToMeasure: true,
+        options: [{ name: "Viatura", values: ["Renault Trafic"] }],
+        variants: [variant({ selectedOptions: [{ name: "Viatura", value: "Renault Trafic" }] })],
+      }),
+    );
+
+    await userEvent.click(screen.getByRole("radio", { name: "Outra viatura" }));
+
+    expect(screen.getByRole("button", { name: "Preparar email" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: /Marca/ })).toBeTruthy();
+  });
+
+  test("a product not made to measure has no quote", () => {
+    view(product());
+
+    expect(screen.queryByRole("radio", { name: "Outra viatura" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Preparar email" })).toBeNull();
   });
 });

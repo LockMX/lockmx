@@ -5,12 +5,16 @@ import {
   type ProductGalleryMosaicLabels,
 } from "@/components/site/product-gallery-mosaic";
 import { ProductBuy, type ProductBuyLabels } from "@/components/site/product-buy";
+import { ProductQuote, type ProductQuoteLabels } from "@/components/site/product-quote";
 import { Badge } from "@/components/ui";
 import type { Locale } from "@/lib/i18n/config";
 import type { ProductDetail, ProductSpecification } from "@/lib/shop/product";
+import { sharedSku } from "@/lib/shop/variants";
+import { contactEmail } from "@/lib/site/contact";
 
 export type ProductViewLabels = ProductGalleryMosaicLabels &
   ProductBuyLabels & {
+    quote: ProductQuoteLabels;
     highlights: string;
     description: string;
     specifications: string;
@@ -117,6 +121,17 @@ export function ProductView({
             labels={labels}
             cartHref={cartHref}
             payment={payment}
+            quote={
+              product.madeToMeasure && (
+                // The quote goes to the contact address until the client names
+                // another (open point 5).
+                <ProductQuote
+                  to={contactEmail}
+                  product={{ title: product.title, sku: sharedSku(product.variants) }}
+                  labels={labels.quote}
+                />
+              )
+            }
           />
           <Highlights title={labels.highlights} highlights={product.highlights} />
         </div>
