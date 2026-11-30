@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProductDetail } from "@/lib/shop/product";
 import { getShopifyConfig, type ShopifyConfig } from "@/server/shopify/config";
 import { readProduct } from "@/server/shopify/product";
-import { getProduct, paymentNames, productMetadata } from "@/server/shop/product-page";
+import { getMessages } from "@/server/i18n/messages";
+import { getProduct, productMetadata, productViewProps } from "@/server/shop/product-page";
 
 // The page asks for a product without knowing where it comes from: the store
 // once it is connected, the example data until then (spec 005, decision 5).
@@ -105,23 +106,24 @@ describe("productMetadata", () => {
   });
 });
 
-// The payment row of the buying column (T8, open point 3).
-describe("paymentNames", () => {
-  const names = { VISA: "Visa", MASTERCARD: "Mastercard", APPLE_PAY: "Apple Pay" } as never;
-
-  test("names the store's cards and wallets, leaving out a code the dictionaries do not name", async () => {
-    vi.mocked(getShopifyConfig).mockReturnValue(config);
-    const read = vi.fn(async () => ["VISA", "SOMETHING_NEW", "APPLE_PAY"]);
-
-    expect(await paymentNames(names, read)).toEqual(["Visa", "Apple Pay"]);
-    expect(read).toHaveBeenCalledWith(config);
-  });
-
-  test("gives none without the store, or when the read fails: no list is written by hand", async () => {
+// The payment row of the buying column (T8, open point 3): the methods the
+// owner listed on 2026-11-30, with or without the store.
+describe("productViewProps", () => {
+  test.each([
+    ["pt", "Transferência bancária"],
+    ["en", "Bank transfer"],
+  ] as const)("%s: names the payment methods the shop takes, in order", async (locale, transfer) => {
     vi.mocked(getShopifyConfig).mockReturnValue(null);
-    expect(await paymentNames(names, vi.fn())).toBeUndefined();
 
-    vi.mocked(getShopifyConfig).mockReturnValue(config);
-    expect(await paymentNames(names, vi.fn(async () => null))).toBeUndefined();
+    expect(productViewProps(locale, (await getMessages(locale)).shop).payment).toEqual([
+      "Shop Pay",
+      "Visa",
+      "Mastercard",
+      "Apple Pay",
+      "Google Pay",
+      "Klarna",
+      "MB WAY",
+      transfer,
+    ]);
   });
 });

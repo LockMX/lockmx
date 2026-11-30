@@ -72,6 +72,6 @@ Online store for LockMX (motocross products: tyres and racks for carrying equipm
 - Shop: spec 005 is in progress, only T11 left (waits for the supplier).
 - Spec 006, visual refinements (motion, section titles, footer), is done.
 - Spec 007, the product pages and the cart, is in progress: T1 to T12 done, only T13 left (waits for the supplier) (`docs/specs/007-product-pages.md`). The customer garage is a separate idea on the branch `idea/customer-garage`.
-- Open (ADR before choosing): cookie consent management.
+- Open (ADR and spec before building): cookie consent management. Direction set by the owner on 2026-11-30: the owner writes the cookie policy and the consent banner is built in this project, with no third-party tool.
 - Accepted: Vitest as unit test runner (ADR 0004), Playwright as end-to-end test runner (ADR 0013).
 - Web app specific rules: `apps/web/AGENTS.md`.

@@ -4,7 +4,7 @@ import { StockStatus, type StockStatusLabels } from "@/components/site/stock-sta
 
 const labels: StockStatusLabels = {
   "in-stock": { title: "Pronto a enviar", line: "Em stock" },
-  "on-order": { title: "Sem stock de momento", line: "Disponível por encomenda" },
+  "on-order": { title: "Sem stock de momento", line: "Disponível para envio brevemente" },
   unavailable: { title: "Sem stock previsto", line: "Não está à venda de momento" },
 };
 

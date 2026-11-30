@@ -26,5 +26,5 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (!product) notFound();
   const { shop } = await getMessages(locale);
 
-  return <ProductView product={product} {...await productViewProps(locale, shop)} />;
+  return <ProductView product={product} {...productViewProps(locale, shop)} />;
 }

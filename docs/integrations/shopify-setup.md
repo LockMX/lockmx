@@ -17,7 +17,7 @@ Each statement says how sure it is: **verified** (official Shopify page read), *
 | # | Step | Who | Status |
 |---|---|---|---|
 | 1 | The client generates a collaborator request code and sends it; the owner creates a Partner account and joins the store as a collaborator | Client, owner | Done (owner's own Partner organization) |
-| 2 | Ask the supplier the questions below, before anything is built on Collective | Owner, client | In progress: the owner is talking to the supplier (2026-11-25) |
+| 2 | Ask the supplier the questions below, before anything is built on Collective | Owner, client | In progress: the owner is talking to the supplier (2026-11-30) |
 | 3 | Spec 005, T8 (Storefront API client), done without the store | Owner, developer | Done (2026-11-24) |
 | 4 | Store details, EUR, PT-PT default and EN published ("Setting up the store", 1 and 2) | Client, owner | Done: the API answers in EN (collection titles translated; product titles not yet, 2026-11-25) |
 | 5 | Section collections, the `featured` collection and the `shop` menu ("Test store set-up" below, part 4) | Owner | Done (2026-11-25): see the check below |
@@ -71,7 +71,7 @@ What the owner does now, in the client's store, so spec 005, T9 could read real 
 
 **5. Headless channel**
 - [ ] Install **Headless** (Shopify App Store, by Shopify, free). Then Sales channels > Headless > **Add storefront**.
-- [ ] "Storefront API permissions" > Edit: `unauthenticated_read_product_listings` (products and collections), `unauthenticated_read_product_inventory` (stock), `unauthenticated_read_content` (the menu). Save. Nothing about customers or checkouts yet.
+- [ ] "Storefront API permissions" > Edit: `unauthenticated_read_product_listings` (products and collections), `unauthenticated_read_product_inventory` (stock), `unauthenticated_read_content` (the menu), and for the cart of spec 007 `unauthenticated_read_checkouts` and `unauthenticated_write_checkouts`. Save. Nothing about customers.
 - [ ] Copy the **private access token** (sent in the `Shopify-Storefront-Private-Token` header, server only) and the store domain `<name>.myshopify.com`.
 
 **6. What the developer needs, outside the repository**
@@ -105,7 +105,7 @@ Sources: client transfer stores (read as raw text) and dev stores on shopify.dev
 
 - A **dev store** (as opposed to a transfer store) can never become the real store and cannot be transferred: never build the catalogue on one.
 - **Not verified:** whether the Headless channel installs on a transfer store. Transfer stores accept free apps and Headless is free and made by Shopify, but no page says so. It takes minutes to try, and it decides path A.
-- **Community:** a password-protected store has been reported to send the `checkoutUrl` back to the password page. This does not block reading products, but a full test order through our frontend may need path B.
+- **Community, then seen on this store:** a password-protected store has been reported to send the `checkoutUrl` back to the password page. On 2026-11-30 the checkout of a cart made through our frontend went to `https://lockmx.myshopify.com/password`. This does not block reading products or the cart, but a full test order through our frontend may need the password removed.
 - A Shopify Collective test needs a real order with Shopify Payments (verified, Collective testing page, 2026-10-09), so it can only happen on the client's live store.
 
 **Chosen: path B.** The client signed up at shopify.com on or before 2026-11-17 (owner); the store has no setup yet. The trial and the promotional months started then. The developer joins as a collaborator with the client's request code.
@@ -167,7 +167,8 @@ In order. "Client" means the decision or data is the client's; "Owner" is the de
 - **Client (T8):** a server-only client in `apps/web/src/server/shopify/` posts GraphQL to `https://<store>.myshopify.com/api/<version>/graphql.json` with the private token header. The token and the domain are environment variables of the hosting; the API version is pinned in code (`config.ts`).
 - **Reads (T9):** the sections of the `shop` menu, the section collections and the `featured` collection are read with `@inContext(language: PT_PT | EN)`; prices and stock come only from Shopify. Pages are refreshed on a time basis; Shopify webhooks need an app (below) and are left for later.
 - **Cart and checkout (spec 007, T6):** the Cart API (`cartCreate`, `cartLinesAdd`, `cartLinesUpdate`, `cartLinesRemove`, `cart`) in `server/shopify/cart.ts`, whose `checkoutUrl` sends the buyer to Shopify's checkout. The cart id has a secret part that is never exposed; every cart request is `no-store` and sends `Shopify-Storefront-Buyer-IP`, read from Vercel's `x-forwarded-for`. The language of the cart, and so of the checkout, is set with `@inContext` on `cartCreate`; the buyer's country is PT. (Verified, cart and languages guides.)
-- [ ] **Cart scopes, an admin step for the owner (spec 007, T6):** Headless > the storefront > "Storefront API permissions" > Edit: add `unauthenticated_read_checkouts` and `unauthenticated_write_checkouts`. Save. Until then every cart request to the store fails and the cart is unavailable; without the store connected the site uses the example cart. Source: https://shopify.dev/docs/api/usage/access-scopes (read 2026-11-27).
+- **Cart scopes (spec 007, T6):** Headless > the storefront > "Storefront API permissions" > Edit: `unauthenticated_read_checkouts` and `unauthenticated_write_checkouts`. Added by the owner on 2026-11-30. Without them every cart request to the store fails; without the store connected the site uses the example cart. Source: https://shopify.dev/docs/api/usage/access-scopes (read 2026-11-27).
+- **Cart checked against the store (2026-11-30):** add, change, remove, the totals and the header's count work; what Shopify answers for an expired cart, a stale line and a quantity above the stock is in spec 007, T6 notes. The checkout went to the password page ("Two ways to start" above), so **the checkout's language is not verified yet**.
 - **Not adopted:** Shopify's Hydrogen now offers a way to add it to an existing project and a Next.js template hosted on Vercel (verified, Hydrogen getting started). It would be a new dependency; the plain client of T8 is used. Not researched further.
 - **Webhooks and the Admin API (later):** since 2026-01-01 new "legacy custom apps" cannot be created in the admin; new apps are made in the Dev Dashboard (community, several Shopify forum threads). To be researched when a task needs webhooks.
 

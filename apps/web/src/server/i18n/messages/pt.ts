@@ -189,18 +189,8 @@ export const pt = {
       compareAt: "Antes",
       current: "Agora",
     },
-    // Shopify's codes of the cards and wallets (Shop.paymentSettings), by name.
-    paymentMethods: {
-      VISA: "Visa",
-      MASTERCARD: "Mastercard",
-      AMERICAN_EXPRESS: "American Express",
-      DISCOVER: "Discover",
-      DINERS_CLUB: "Diners Club",
-      JCB: "JCB",
-      SHOPIFY_PAY: "Shop Pay",
-      APPLE_PAY: "Apple Pay",
-      GOOGLE_PAY: "Google Pay",
-    },
+    // The payment methods the shop takes, in this order (owner, 2026-11-30).
+    paymentMethods: ["Shop Pay", "Visa", "Mastercard", "Apple Pay", "Google Pay", "Klarna", "MB WAY", "Transferência bancária"],
     // The product opened in a panel over the page (spec 007).
     panel: {
       close: "Fechar",
@@ -212,8 +202,8 @@ export const pt = {
       sku: "Ref. {sku}",
       stock: {
         "in-stock": { title: "Pronto a enviar", line: "Em stock" },
-        "on-order": { title: "Sem stock de momento", line: "Disponível por encomenda" },
-        unavailable: { title: "Sem stock previsto", line: "Indisponível para compra" },
+        "on-order": { title: "Sem stock de momento", line: "Disponível para envio brevemente" },
+        unavailable: { title: "Sem stock previsto", line: "Sem stock" },
       },
       highlights: "Características principais",
       description: "Descrição",
@@ -240,6 +230,12 @@ export const pt = {
         vehicle: "Qual a tua viatura?",
         otherVehicle: "Outra viatura",
         payment: "Pagamento",
+        // Written by the team on 2026-11-30, for the client to change (open point 5).
+        // DL 24/2014, art. 17.º: no withdrawal for goods made to the consumer's
+        // specifications; art. 4.º, n.º 1: say so before the contract. The current
+        // wording is checked in the Diário da República before launch (spec 007, T10).
+        noWithdrawal:
+          "Feito à medida: por ser fabricado segundo as especificações da viatura, este produto não tem direito de livre resolução (artigo 17.º do Decreto-Lei n.º 24/2014).",
         failures: {
           "not-found": "O carrinho expirou. Tenta outra vez.",
           "invalid-item": "Este produto não pode ser adicionado ao carrinho.",

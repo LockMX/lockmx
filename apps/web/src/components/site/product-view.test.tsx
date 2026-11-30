@@ -14,8 +14,8 @@ const labels: ProductViewLabels = {
   sku: "Ref. {sku}",
   stock: {
     "in-stock": { title: "Pronto a enviar", line: "Em stock" },
-    "on-order": { title: "Sem stock de momento", line: "Disponível por encomenda" },
-    unavailable: { title: "Sem stock previsto", line: "Indisponível para compra" },
+    "on-order": { title: "Sem stock de momento", line: "Disponível para envio brevemente" },
+    unavailable: { title: "Sem stock previsto", line: "Sem stock" },
   },
   highlights: "Características principais",
   description: "Descrição",
@@ -38,11 +38,18 @@ const labels: ProductViewLabels = {
     vehicle: "Qual a tua viatura?",
     otherVehicle: "Outra viatura",
     payment: "Pagamento",
+    noWithdrawal: "Sem direito de livre resolução.",
     failures: {
       "not-found": "O carrinho expirou.",
       "invalid-item": "Não pode ser adicionado.",
       "too-many": "No máximo 10.",
       unavailable: "Não foi possível.",
+    },
+    warnings: {
+      "not-enough-stock": "Sem stock suficiente.",
+      "out-of-stock": "Esgotou.",
+      "unavailable-here": "Não disponível para Portugal.",
+      other: "A loja alterou o carrinho.",
     },
   },
   quote: {

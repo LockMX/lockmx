@@ -27,7 +27,7 @@ export default async function ProductPanelPage({ params }: ProductPanelPageProps
     <ProductPanel title={product.title} closeLabel={shop.panel.close}>
       <ProductView
         product={product}
-        {...await productViewProps(locale, shop)}
+        {...productViewProps(locale, shop)}
         photoTransitionName={productPhotoTransitionName(product.handle)}
       />
     </ProductPanel>

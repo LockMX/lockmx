@@ -50,6 +50,7 @@ const locales = [
       prepare: "Preparar email",
       make: "Marca",
       missing: "Falta preencher: Marca, Modelo",
+      noWithdrawal: "não tem direito de livre resolução",
     },
   },
   {
@@ -98,6 +99,7 @@ const locales = [
       prepare: "Prepare the email",
       make: "Make",
       missing: "Still to fill in: Make, Model",
+      noWithdrawal: "has no right of withdrawal",
     },
   },
 ];
@@ -830,6 +832,15 @@ for (const locale of locales) {
 
   // "Outra viatura" (spec 007, T10), on the example made to measure.
   test.describe(`${locale.path} quote for a vehicle not made yet`, () => {
+    // Open point 5: said before buying, on a product made to measure only.
+    test("a product made to measure says it has no right of withdrawal, another product does not", async ({ page }) => {
+      await page.goto(`${locale.path}/products/example-boot-support`);
+      await expect(page.getByText(locale.buy.noWithdrawal)).toBeVisible();
+
+      await page.goto(`${locale.path}/products/${locale.featuredProduct.handle}`);
+      await expect(page.getByText(locale.buy.noWithdrawal)).toHaveCount(0);
+    });
+
     test("asks for the vehicle, and 'Outra viatura' shows the quote form, which says what is missing", async ({
       page,
     }) => {
