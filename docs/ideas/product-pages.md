@@ -132,4 +132,4 @@ Changed during the prototype:
 
 ## Outcome
 
-Spec `../specs/007-product-pages.md` (approved by the owner on 2026-11-27).
+Spec `../specs/007-product-pages.md` (approved by the owner on 2026-11-27). Later changes are recorded there: the stock texts promise no delivery time (decision 11) and the payment methods, Klarna among them, are the owner's list (open point 3).

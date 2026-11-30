@@ -16,8 +16,8 @@ const labels: ProductBuyLabels = {
   sku: "Ref. {sku}",
   stock: {
     "in-stock": { title: "Pronto a enviar", line: "Em stock" },
-    "on-order": { title: "Sem stock de momento", line: "Disponível por encomenda" },
-    unavailable: { title: "Sem stock previsto", line: "Indisponível para compra" },
+    "on-order": { title: "Sem stock de momento", line: "Disponível para envio brevemente" },
+    unavailable: { title: "Sem stock previsto", line: "Sem stock" },
   },
   buy: {
     quantity: "Quantidade",
@@ -34,11 +34,18 @@ const labels: ProductBuyLabels = {
     vehicle: "Qual a tua viatura?",
     otherVehicle: "Outra viatura",
     payment: "Pagamento",
+    noWithdrawal: "Feito à medida: sem direito de livre resolução.",
     failures: {
       "not-found": "O carrinho expirou.",
       "invalid-item": "Este produto não pode ser adicionado.",
       "too-many": "No máximo 10 de cada produto.",
       unavailable: "Não foi possível adicionar.",
+    },
+    warnings: {
+      "not-enough-stock": "Sem stock suficiente: a quantidade foi ajustada.",
+      "out-of-stock": "Esgotou.",
+      "unavailable-here": "Não disponível para Portugal.",
+      other: "A loja alterou o carrinho.",
     },
   },
 };
@@ -126,6 +133,22 @@ describe("ProductBuy", () => {
     stop();
   });
 
+  // Shopify adds only what is in stock and says so in a warning (seen on the
+  // store on 2026-11-30: 3 asked, 2 added, MERCHANDISE_NOT_ENOUGH_STOCK).
+  test("an addition the store changed says what changed", async () => {
+    vi.mocked(addToCart).mockResolvedValue({
+      ok: true,
+      cart: { lines: [], totalQuantity: 2, subtotal: euros(17800), total: euros(17800), warnings: ["not-enough-stock"] },
+    });
+    view(product());
+
+    await userEvent.click(addButton());
+
+    const toast = await screen.findByRole("status");
+    expect(within(toast).getByText("Adicionado ao carrinho")).toBeTruthy();
+    expect(within(toast).getByText("Sem stock suficiente: a quantidade foi ajustada.")).toBeTruthy();
+  });
+
   test("a failed addition says why", async () => {
     vi.mocked(addToCart).mockResolvedValue({ ok: false, failure: "too-many" });
     view(product());
@@ -188,6 +211,26 @@ describe("ProductBuy", () => {
 
     expect(screen.getByText("Pedido de orçamento")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Adicionar ao carrinho" })).toBeNull();
+  });
+
+  // Open point 5: goods made to the buyer's specifications have no right of
+  // withdrawal (DL 24/2014, art. 17.º), said before buying.
+  test("a product made to measure says, before buying, that it has no right of withdrawal", () => {
+    view(
+      product({
+        madeToMeasure: true,
+        options: [{ name: "Viatura", values: ["Renault Trafic"] }],
+        variants: [variant("t", { Viatura: "Renault Trafic" })],
+      }),
+    );
+
+    expect(screen.getByText("Feito à medida: sem direito de livre resolução.")).toBeTruthy();
+  });
+
+  test("any other product says nothing of it", () => {
+    view(product());
+
+    expect(screen.queryByText("Feito à medida: sem direito de livre resolução.")).toBeNull();
   });
 
   test("the quantity goes from 1 to 10, its minus hidden at 1", async () => {

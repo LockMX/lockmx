@@ -95,7 +95,7 @@ Read at the start of the task that needs them, cited in its notes:
    - a light box with a side bar in the colour of the state;
    - a dot of the same colour, the state and a line below it;
    - green "Pronto a enviar" over "Em stock".
-5. **No financing line** (2026-11-27). Klarna in 3 instalments is one of the payment methods, if the store has it (open point 3).
+5. **No financing line** (2026-11-27). Klarna in 3 instalments is one of the payment methods (open point 3).
 6. **Viewer** (2026-11-27):
    - the photo grows from its place into the viewer and goes back to the photo shown;
    - thumbnails in a column on the left;
@@ -119,7 +119,7 @@ These came from the spec, not from the owner. The owner approved them with the s
     - amber: `availableForSale` and `currentlyNotInStock`;
     - red: not `availableForSale`, and buying is disabled.
 
-    The amber text "Envio em 3 a 5 dias" is a promise, so it waits for the client to confirm it (open point 2). Until then the amber line says "Disponível por encomenda".
+    The lines under the titles were set by the owner on 2026-11-30, provisional until the client confirms them (open point 2): green "Em stock", amber "Disponível para envio brevemente", red "Sem stock" (EN "In stock", "Available to ship soon", "Out of stock"). The titles are unchanged (T3 notes). The idea's amber "Envio em 3 a 5 dias" was a promise and is dropped.
 12. **Made to measure is a product flag, not a product type.** A product metafield `lockmx.made_to_measure` (boolean), set by the client on the client's own products. Its variants are the vehicles already made, under one option, and the option's values are the names in the vehicle choice. This is not a type because product types are free text and never a key (spec 005, data rule 6). Waits for the client (open point 5).
 13. **Description with its formatting** (revised by the owner on 2026-11-27, T2 notes). The proposal was `description`, Shopify's text without HTML, but it loses the paragraphs. The owner wants the client's formatting kept. The server reads `descriptionHtml` and turns it into blocks (paragraphs, headings, lists, bold, italic, line breaks) that the page renders as React elements. The merchant's HTML never reaches the page, so no sanitiser and no new dependency are needed. A link keeps only its text, and an unknown tag keeps its text.
 14. **"Características principais" and specifications come from metafields** of the client's own products:
@@ -136,19 +136,27 @@ These came from the spec, not from the owner. The owner approved them with the s
 
     It is needed for a service the visitor asked for. Whether it is exempt from consent is checked against the open cookie decision (open point 6).
 
+    As built: without the store the cookie also holds the example lines (T7 notes), and it is not `Secure` on a request to localhost itself (T8 notes). The inventory is `../compliance/cookies.md`.
+
 ## Open points
 
-1. **Compatibility with bikes** (questions F5 and F6 for the supplier, 2026-11-27). Collective carries no metafields or tags. The client was told the supplier can share its products with the supplier keeping control of the data. The owner talks to the supplier on 2026-11-28. T13 waits for the answer.
-2. **The stock states** (C5, F9): when a product is amber, and whether "3 a 5 dias" can be promised. Also whether Collective products report backorders like the store's own (spec 005, T11).
-3. **Payment methods** (C6): Klarna in 3 instalments and the methods active in Shopify Payments. T8 reads `Shop.paymentSettings` before writing a list by hand.
+1. **Compatibility with bikes** (questions F5 and F6 for the supplier, 2026-11-27). Collective carries no metafields or tags. The client was told the supplier can share its products with the supplier keeping control of the data. The owner talks to the supplier on 2026-11-30. T13 waits for the answer.
+2. **The stock states** (C5, F9): when a product is amber. The lines of decision 11 are the owner's provisional ones (2026-11-30), to confirm with the client; no delivery time is promised. Also whether Collective products report backorders like the store's own (spec 005, T11).
+3. **Payment methods** (C6). Resolved by the owner on 2026-11-30: the list shown is Shop Pay, Visa, Mastercard, Apple Pay, Google Pay, Klarna, MB WAY and bank transfer, in the dictionaries (`shop.paymentMethods`), with or without the store. `Shop.paymentSettings` lists only cards and wallets, so it cannot give Klarna, MB WAY or a transfer (T8 notes). American Express, which that field reported, is not in the owner's list.
 4. **Shipping** (C8, F10): zones, costs and carriers. Delivery options in the Storefront API need a delivery address. The "Envio" row stays out until there is a source.
 5. **Products made to measure** (C1 to C3, L5):
    - the vehicles already made and their prices;
    - the vehicles as variants;
    - the quote address (`crew@lockmx.com` until told otherwise);
-   - the notice that goods made to the buyer's specifications have no right of withdrawal (DL 24/2014, art. 17.º). It is shown before buying, with text from the client.
-6. **The cart cookie and consent.** The cookie consent decision is still open (`AGENTS.md`).
-7. **Rate limit of the cart actions.** They write to Shopify for any visitor. A firewall rule in the style of ADR 0016 is decided before launch.
+   - the notice that goods made to the buyer's specifications have no right of withdrawal (DL 24/2014, art. 17.º). Built on 2026-11-30 with the team's own text, which the client may change (T10 notes). It is provisional: checking the current wording of art. 17.º and art. 4.º in the Diário da República is a launch condition (rule of `../compliance/README.md`).
+6. **The cart cookie and consent.** The cookie consent decision is still open; the owner set its direction on 2026-11-30 (`../compliance/cookies.md`, "Open").
+7. **Rate limit of the cart actions.** They write to Shopify for any visitor. A firewall rule in the style of ADR 0016 is decided before launch; it waits for the owner. Found on 2026-11-30:
+   - a Server Action "runs as a POST request against the page that invokes it" (Next.js 16.3.6 bundled docs, `01-app/02-guides/server-actions.md`), so the actions have no address of their own;
+   - Vercel Hobby allows one rate limiting rule per project, and ADR 0016's rule on `/api/search` takes it;
+   - a custom rule can join conditions with OR, match a request header with the "Exists" operator, and match a "Server Action Name" parameter (Vercel docs, rule configuration, last updated 2025-04-21; custom rules, 2026-09-10; rate limiting, 2026-08-28). How one rule's counter is shared across OR conditions is not documented;
+   - `GET /api/cart/count` also reads Shopify when a cart cookie exists.
+
+   The options for the owner: widen the single rule to the cart (one per-IP budget shared by search and cart), or the Pro plan; and the numbers.
 8. **Warranty text** (C7), with legal review. The row stays out until it exists.
 9. **English product titles and handles**, and pagination past 250 products. Carried from spec 005.
 
@@ -173,7 +181,7 @@ The product data rules of spec 005 apply to every new shape: money in minor unit
 Added by this spec:
 
 - **The browser never sends a price, a total or a stock state.** A cart action takes a variant id and a quantity, validates both on the server and reads the rest from Shopify.
-- **The cart id never reaches the browser.** It is not in props, logs or errors.
+- **The cart's secret key never reaches the browser.** The cart id is not in props, logs or errors. A line id does reach it, and carries the cart's token without the key (T6 notes).
 - **Every cart read and write is `no-store`**, and sends the buyer's address in `Shopify-Storefront-Buyer-IP`.
 - **Example data when the store is not connected** (spec 005, decision 5):
   - example products get details (photos as the neutral placeholder, variants, a made-to-measure example);
@@ -283,7 +291,7 @@ Added by this spec:
   - No `Section` around the view: its eyebrow and title would repeat the column's type and title. The view has the page's container and its own `h1`; the column's headings and the details' are `h2`, a heading of the merchant is `h3`.
   - The column shows the SKU and the stock of one variant until the buyer chooses (T8): the first for sale, or else the first (`lib/shop/variants.ts`). With "Desde" it may not be the cheapest.
   - "Desde" is text before `Price`, which has no prefix. The price is the card's (`summaryPrice`, from `product-summary-card.tsx`).
-  - Stock texts: green is the spec's ("Pronto a enviar" over "Em stock"). Amber ("Sem stock de momento" over "Disponível por encomenda") and red ("Sem stock previsto" over "Indisponível para compra") are proposals that promise no date, for the owner to confirm (open point 2).
+  - Stock texts: green is the spec's ("Pronto a enviar" over "Em stock"). Amber ("Sem stock de momento" over "Disponível por encomenda") and red ("Sem stock previsto" over "Indisponível para compra") are proposals that promise no date, for the owner to confirm (open point 2). The owner replaced the amber and red lines on 2026-11-30 (decision 11).
   - Payment and warranty are absent, not placeholders (decision 15): payment waits for T8 and open point 3, warranty for open point 8.
   - The photos slide sideways in a `ScrollRegion`, now exported by `components/ui`. A photo without alternative text is named "{title}, fotografia {index} de {total}". The first photo is preloaded (`preload`; `priority` is deprecated in Next.js 16, bundled `image.md`).
   - The examples keep one placeholder: several placeholder photos would need an image file with the token colours written by hand. The end-to-end test makes the mosaic as tall as a real one to check the fixed column. The layout with photos was checked against the store's "LockMX Pit Station" (two photos, 2026-11-27, read only); it shows 0,00 € and "Sem stock previsto" because the store has it at 0.0 and not for sale.
@@ -317,7 +325,7 @@ Added by this spec:
     - opening morphs the card's photo into the panel's first photo in all of them;
     - closing never morphs, in any browser. Back, and the close button through `router.back()`, are history navigations, and React renders an update made in a `popstate` event at once, never in a view transition (`shouldAttemptEagerTransition` in the bundled `react-dom`);
     - in WebKit, once the photo had morphed in, closing the panel crashed the browser in most runs (back, Escape, the backdrop, `history.go(-2)`), although no view transition ran on close. With only one side named, or neither, it did not crash. A panel outside the top layer (`show()`) stopped the crash on close, but one run in three still crashed on opening.
-  - Decided by the owner (Decisions, under T4): the morph is left out in the Safari engine (`lib/site/browser-engine.ts`, the user agent read as MDN describes it). There the panel rises in. Real Safari was not tested: the owner has no Apple device.
+  - Decided by the owner (Decisions, under T4): the morph is left out in the Safari engine (`lib/site/browser-engine.ts`, the user agent read as MDN describes it). There the panel rises in. Real Safari was not tested: the owner has no Apple device, and Safari for Windows ended at 5.1.7, so it needs a Mac or an iPhone.
   - The panel is a site component on the native `<dialog>` (`showModal()`), not the `Dialog` primitive: the primitive's header and sizes are those of a short dialog, and the panel's close button sits above it on a wide screen. Every way of closing calls `router.back()`. The dialog opens in a layout effect, which React runs before it measures the view transition, so the panel's photo is captured. The panel goes away with the navigation, not with `close()`, so it gives the focus back to what opened it once it is gone.
   - The panel shows the product view, its first photo named for the morph. A product name is one at a time in the page, so a card gives its name up while its product is open. Which product is open comes from the slot's segments (`open-product.tsx`), not the address: the address of a navigation can change a commit before the panel arrives, and then the two halves of the pair are in different commits and do not morph.
   - A card takes its name only from the frame after it appears (`useSettled`). Named on arrival, the card of a product on a new page paired with the same product's card on the page left (the shop and the featured products of the home page) and flew across. A transition type on the card's link (`Link` `transitionTypes`, `share` keyed by it) was tried first: Next.js 16.3.6 lost the type on some navigations, in Chromium and Firefox alike, and the morph did not play. The end-to-end tests check the morph on opening and that a change of page flies no card.
@@ -377,14 +385,20 @@ Added by this spec:
 - Commit: `feat: add the storefront cart client`
 - Notes (2026-11-27):
   - Read 2026-11-27, version 2026-10: `Cart`, `CartCost`, `BaseCartLine` and `BaseCartLineConnection`, `CartLineCost`, `Merchandise` (only `ProductVariant`), `CartInput`, `CartLineInput`, `CartLineUpdateInput`, `CartBuyerIdentityInput`, the four mutations, `CartUserError` with `CartErrorCode`, `CartWarning` with `CartWarningCode`, the cart warnings guide, the contextual queries guide and the "Make server-side requests" section of the Storefront API page. Cited in `server/shopify/cart.ts`.
-  - **The owner's admin step is pending:** the two cart scopes are not on the Headless storefront yet (`../integrations/shopify-setup.md`). The client was tested with `fetch` doubles only; no cart request has been made to the store.
+  - The owner added the two cart scopes to the Headless storefront on 2026-11-30 (`../integrations/shopify-setup.md`). Until then the client was tested with `fetch` doubles only; the check against the store is the last note.
   - The buyer's address comes from Vercel's `x-forwarded-for`, which Vercel overwrites "to prevent IP spoofing" (https://vercel.com/docs/headers/request-headers). `server/site/buyer-ip.ts` takes its first entry when it is an IP address, read with `node:net`, so no new dependency (`@vercel/functions` was not added).
   - The cart language is the page's (`@inContext(language:)`, which keeps applying on cart requests). The country is PT, in `buyerIdentity` when the cart is created.
   - `Cart` has no `warnings` field: warnings come only with a mutation. A read of the cart has none.
   - `CartCost` has no tax field that is not deprecated, so the cart shows the subtotal and Shopify's estimated total, and the page says tax and shipping are settled at checkout (T9).
-  - What `cart(id:)` returns for an expired cart is not documented. A null cart, or a user error on `cartId`, is a cart not found. An unknown error code is "unavailable". Checked when the scopes are on.
+  - What `cart(id:)` returns for an expired cart is not documented. A null cart, or a user error on `cartId`, is a cart not found. An unknown error code is "unavailable". Checked on 2026-11-30 (last note).
   - The client caches a page read as before. A cart request asks for `no-store` and sends no `next.revalidate`.
   - `checkoutUrl` is followed only when it is an `https:` address.
+  - Checked against the store (2026-11-30):
+    - add, change, remove, the totals and the header's count work;
+    - a cart id that does not exist: the `cart` query answers null, and `cartLinesAdd` answers a non-null cart with a user error on field `["cartId"]`, code `INVALID`. Both are mapped to not found, and the action starts a new cart;
+    - a line id is `gid://shopify/CartLine/<uuid>?cart=<token>`. A stale one gives a top-level GraphQL error `RESOURCE_NOT_FOUND`, shown as "unavailable";
+    - Shopify caps a quantity at the stock with the warning `MERCHANDISE_NOT_ENOUGH_STOCK`. The cart page shows it, and the product page's toast too (T8 notes);
+    - the checkout went to `https://lockmx.myshopify.com/password`, because the store is password-protected. The checkout's language is **not verified** yet.
 
 ### T7. Cart actions and the cart cookie
 - Description:
@@ -407,7 +421,7 @@ Added by this spec:
 - Notes (2026-11-27):
   - Read 2026-11-27 (bundled Next.js docs): `02-guides/server-actions.md`, "Security" (an action is a POST anyone can send: validate input, constrain the return) and "A single response carries data and UI" (setting or deleting a cookie re-renders the current page); `04-functions/cookies.md` (cookies are set only in a Server Function or Route Handler; the options); `04-functions/redirect.md`; `01-getting-started/15-route-handlers.md` (a Route Handler is not cached by default).
   - The actions take the page's language as an argument, checked against the site's: root parameters are read only in Server Components (`next-root-params.md`).
-  - Input: a Shopify variant id (`gid://shopify/ProductVariant/<digits>`), or an example one without the store; a line id (`gid://shopify/CartLine/…`, bounded and without spaces: the documentation does not give the shape after the type); a whole quantity from 1 to 10. Anything else is refused before any call to Shopify. No action takes a price, a total or a stock state.
+  - Input: a Shopify variant id (`gid://shopify/ProductVariant/<digits>`), or an example one without the store; a line id (`gid://shopify/CartLine/…`, bounded and without spaces: the documentation does not give the shape after the type; the store's were `<uuid>?cart=<token>` on 2026-11-30, T6 notes); a whole quantity from 1 to 10. Anything else is refused before any call to Shopify. No action takes a price, a total or a stock state.
   - A line never goes past 10: before adding, the action reads the cart and refuses an addition that would. This costs one read per addition.
   - The cookie is written only when the cart it names changes (a new cart, or the example lines), since setting it re-renders the page. With the store, an addition to an existing cart leaves it as it is.
   - An expired or unknown cart (`not-found`): an addition starts a new cart; a change or a removal forgets the cookie and says so.
@@ -436,6 +450,8 @@ Added by this spec:
 - Commit: `feat: add the buying controls of a product`
 - Notes (2026-11-27):
   - `Shop.paymentSettings` read on the store on 2026-11-27 (read-only probe): `acceptedCardBrands` Visa, Mastercard and American Express; `supportedDigitalWallets` Shop Pay, Apple Pay and Google Pay. MB Way, Multibanco and Klarna are not in these two lists, so whether the store takes them waits for open point 3. The payment row names the codes the dictionaries know (`shop.paymentMethods`), in Shopify's order, and leaves out one they do not. Without the store, or when the read fails, there is no payment row: no list is written by hand.
+  - Changed on 2026-11-30 (open point 3): the payment row is the owner's list in the dictionaries (`shop.paymentMethods`), shown with or without the store. The read of `Shop.paymentSettings` (`server/shopify/payment.ts`) was removed, since it names only cards and wallets.
+  - Added on 2026-11-30: a warning of the store on an addition (less stock than asked, T6 notes) is shown in the toast, which then takes the `info` tone, in the cart's words (`shop.cart.warnings`).
   - The price, the stock and the reference moved from the server part of the view into `product-buy.tsx`, since they follow the choice. A product with one variant has it chosen. With a choice, nothing is chosen at first: the price is the product's ("Desde" when the variants do not all cost the same, decision 10), the stock and the reference are those of the variant the page shows (T3), and the button is disabled with "Escolhe: <option>".
   - A made-to-measure product asks "Qual a tua viatura?" over its one option, with "Outra viatura" last. Choosing it hides the stock, the quantity and the button and shows what T10 adds.
   - The disabled button names its reason with `aria-describedby`: an option to choose, a combination that does not exist, a variant not for sale.
@@ -474,19 +490,19 @@ Added by this spec:
   - "Outra viatura" shows a short form: make and model (required), year, notes.
   - It prepares an email to the quote address with the product, its SKU and the answers as subject and body (`mailto:`), with a copy of the text.
   - Nothing is sent from the server.
-  - The no-withdrawal notice of open point 5 is shown before buying a made-to-measure product, when the client's text exists.
+  - The no-withdrawal notice of open point 5 is shown before buying a made-to-measure product.
 - Planned files: `components/site/product-quote.tsx`, `lib/shop/quote-email.ts`, the dictionaries, their tests.
 - Acceptance criteria:
   - the subject and body are encoded and carry only what the visitor typed;
   - the form validates in the browser and says what is missing;
-  - the notice is present for a made-to-measure product when its text exists.
+  - the notice is present for a made-to-measure product, and only for one.
 - Tests: unit tests for the email builder (encoding, empty fields) and the form.
 - Commit: `feat: add the quote email for vehicles not made yet`
 - Notes (2026-11-27):
   - The email goes to the contact address (`lib/site/contact.ts`, `crew@lockmx.com`), as open point 5 says until the client names another.
   - The subject and the body are built by `lib/shop/quote-email.ts` and percent-encoded in the `mailto:` address (RFC 6068), line breaks as CRLF. The body holds the product, its reference and only what the visitor typed; an empty answer is left out. The reference is the one all the variants share, or none (`sharedSku`).
   - Make and model are required. The form says what is missing, in one alert and beside each field, and prepares nothing until both are there. Once prepared, the text of the email is shown with "Copiar texto", for a visitor with no email app.
-  - **The no-withdrawal notice is not built:** the client's text does not exist yet (open point 5), and no legal text is written here. It joins the buying column when the text arrives.
+  - The no-withdrawal notice, built 2026-11-30 with the team's own text, which the client may change in the dictionaries (`productPage.buy.noWithdrawal`). It is shown in the buying column before the quantity and the add button, only for a made-to-measure product. Legal basis: DL 24/2014, art. 17.º, n.º 1, alínea c) ("Fornecimento de bens confecionados de acordo com especificações do consumidor ou manifestamente personalizados"), and art. 4.º, n.º 1 (the pre-contract information when there is no right of withdrawal: alínea n) in the 2016 consolidated text; `../compliance/returns-and-withdrawal.md` cites p); to confirm in the Diário da República with the launch check). The source read: the PGDL consolidated text as printed on 2016-02-03, published by FDUL (https://www.fd.ulisboa.pt/wp-content/uploads/2023/03/Decreto-Lei-24-2014-contratos-celebrados-a-distancia-e-fora-do-estabelecimento-comercial.pdf). It includes Lei 47/2014 but predates Lei 10/2023, which amended art. 17.º, and the Diário da República page did not load for automated reading: the current wording of art. 17.º is **not verified**, so the notice cites only "artigo 17.º", not the alínea. The notice is provisional until that check, a launch condition (open point 5).
   - The end-to-end test checks the form and its validation; opening the email app is not checked in a browser, only in the unit tests (`open-email.ts` is replaced there).
 
 ### T11. Sitemap of the shop

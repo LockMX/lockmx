@@ -5,7 +5,7 @@ import { summaryPrice } from "@/components/site/product-price";
 import { StockStatus, type StockStatusLabels } from "@/components/site/stock-status";
 import { Button, ButtonLink, Price, QuantityStepper, Radio, Toast, Toaster } from "@/components/ui";
 import type { Locale } from "@/lib/i18n/config";
-import { MAX_LINE_QUANTITY, type CartFailure } from "@/lib/shop/cart";
+import { MAX_LINE_QUANTITY, type CartFailure, type CartWarning } from "@/lib/shop/cart";
 import type { ProductDetail, ProductVariant } from "@/lib/shop/product";
 import { stockState } from "@/lib/shop/stock-state";
 import { choiceOptions, selectionOf, variantFor, type Selection } from "@/lib/shop/variant-choice";
@@ -38,7 +38,11 @@ export type ProductBuyLabels = {
     vehicle: string;
     otherVehicle: string;
     payment: string;
+    /** Goods made to measure have no right of withdrawal (open point 5). */
+    noWithdrawal: string;
     failures: Record<CartFailure, string>;
+    /** What the store changed in the addition, for example less stock than asked. */
+    warnings: Record<CartWarning, string>;
   };
 };
 
@@ -76,7 +80,7 @@ export function ProductBuy({ product, locale, priceLocale, labels, cartHref, pay
   const options = choiceOptions(product.options);
   const [selection, setSelection] = useState<Selection>(() => initialSelection(product));
   const [quantity, setQuantity] = useState(1);
-  const [toast, setToast] = useState<"added" | null>(null);
+  const [toast, setToast] = useState<{ warnings: readonly CartWarning[] } | null>(null);
   const [failure, setFailure] = useState<CartFailure | null>(null);
   const [pending, startTransition] = useTransition();
   const reasonId = useId();
@@ -129,7 +133,7 @@ export function ProductBuy({ product, locale, priceLocale, labels, cartHref, pay
         return;
       }
       announceCartCount(result.cart.totalQuantity);
-      setToast("added");
+      setToast({ warnings: result.cart.warnings });
     });
   }
 
@@ -185,6 +189,11 @@ export function ProductBuy({ product, locale, priceLocale, labels, cartHref, pay
         quote
       ) : (
         <div className="flex flex-col gap-3">
+          {product.madeToMeasure && (
+            <p data-no-withdrawal className="text-sm text-text-muted">
+              {buy.noWithdrawal}
+            </p>
+          )}
           <div className="flex items-center gap-3">
             <QuantityStepper
               label={buy.quantity}
@@ -230,10 +239,13 @@ export function ProductBuy({ product, locale, priceLocale, labels, cartHref, pay
       )}
 
       <Toaster label={buy.notifications}>
-        {toast === "added" && (
+        {toast && (
           <Toast
-            tone="success"
+            tone={toast.warnings.length > 0 ? "info" : "success"}
             title={buy.added}
+            {...(toast.warnings.length > 0 && {
+              message: toast.warnings.map((warning) => buy.warnings[warning]).join(" "),
+            })}
             closeLabel={buy.close}
             onClose={() => setToast(null)}
             action={

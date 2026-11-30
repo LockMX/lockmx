@@ -13,3 +13,4 @@ No other cookie is set by this site's code. The language is in the address, not 
 ## Open
 
 - Whether `lockmx_cart` is exempt from consent as strictly necessary for a service the visitor asked for is **not verified** against the Portuguese law and the regulator's guidance. It waits for the cookie consent decision (spec 007, open point 6). Nothing here is to be read as that answer.
+- The cookie consent decision itself (spec 007, open point 6). Direction set by the owner on 2026-11-30: the owner writes the cookie policy, and the consent banner is built in this project, with no third-party tool. An ADR and a spec come before building it.

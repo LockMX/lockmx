@@ -183,18 +183,8 @@ export const en: Messages = {
       compareAt: "Was",
       current: "Now",
     },
-    // Shopify's codes of the cards and wallets (Shop.paymentSettings), by name.
-    paymentMethods: {
-      VISA: "Visa",
-      MASTERCARD: "Mastercard",
-      AMERICAN_EXPRESS: "American Express",
-      DISCOVER: "Discover",
-      DINERS_CLUB: "Diners Club",
-      JCB: "JCB",
-      SHOPIFY_PAY: "Shop Pay",
-      APPLE_PAY: "Apple Pay",
-      GOOGLE_PAY: "Google Pay",
-    },
+    // The payment methods the shop takes, in this order (owner, 2026-11-30).
+    paymentMethods: ["Shop Pay", "Visa", "Mastercard", "Apple Pay", "Google Pay", "Klarna", "MB WAY", "Bank transfer"],
     // The product opened in a panel over the page (spec 007).
     panel: {
       close: "Close",
@@ -206,8 +196,8 @@ export const en: Messages = {
       sku: "SKU {sku}",
       stock: {
         "in-stock": { title: "Ready to ship", line: "In stock" },
-        "on-order": { title: "Out of stock for now", line: "Available to order" },
-        unavailable: { title: "No stock expected", line: "Not available to buy" },
+        "on-order": { title: "Out of stock for now", line: "Available to ship soon" },
+        unavailable: { title: "No stock expected", line: "Out of stock" },
       },
       highlights: "Key features",
       description: "Description",
@@ -234,6 +224,8 @@ export const en: Messages = {
         vehicle: "What is your vehicle?",
         otherVehicle: "Another vehicle",
         payment: "Payment",
+        noWithdrawal:
+          "Made to measure: as it is built to the vehicle's specifications, this product has no right of withdrawal (article 17 of Decree-Law no. 24/2014).",
         failures: {
           "not-found": "The cart expired. Please try again.",
           "invalid-item": "This product cannot be added to the cart.",
