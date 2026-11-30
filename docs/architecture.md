@@ -24,7 +24,7 @@ pnpm workspace with a single lockfile. Root scripts delegate to `apps/web`. Comm
 | `app/[lang]/` | exists | Root segment for the locale (`pt` or `en`). Holds the root layout and every page. |
 | `app/[lang]/(marketing)` | exists | The public pages and their shell: the layout (skip link, header, `main`, footer), the landing page (the home of the shop), `modular-system`, `contact`, `shop` and `shop/[category]` (the listings), `products/[handle]` (a product's page), `cart`, `privacy-policy`, `terms` and `returns` (the policy texts), the placeholder legal pages (`company`, `cookies`), `not-found`, `error` and a catch-all route that sends unknown addresses to `not-found`. The `@modal` slot opens a product clicked in the site in a panel over the page (`(.)products/[handle]`, with its own `not-found`); its `default`, `page` and `[...rest]` are empty, so a full load or a navigation elsewhere closes it (spec 007, T1). The shop is here and not in a `(shop)` group, which would need a second copy of the layout (spec 005, T6). |
 | `app/[lang]/coming-soon` | exists | The placeholder page, outside the group, so without the shell. |
-| `app/api/` | exists | Route Handlers, outside `[lang]` and skipped by the proxy. `search/route.ts` gives the suggestions of the shop's search bar; its rate limit is a firewall rule of the hosting (ADR 0016). `cart/count/route.ts` gives the number of items in the visitor's cart, never stored, for the header. |
+| `app/api/` | exists | Route Handlers, outside `[lang]` and skipped by the proxy. `search/route.ts` gives the suggestions of the shop's search bar; its rate limit is a firewall rule of the hosting (ADR 0016). `cart/count/route.ts` gives the number of items in the visitor's cart, never stored, for the header. Both, and the cart's Server Actions, are under one firewall rule (ADR 0016). |
 | `app/global-error.tsx`, `app/sitemap.ts`, `app/robots.ts` | exist | The error page of last resort, with its own `<html>`; the sitemap and the robots file. |
 | `proxy.ts` | exists | Sends a request without a supported locale prefix to `/<locale>/...`. While `COMING_SOON` is `true`, shows the placeholder at every page address, with `X-Robots-Tag: noindex`. Kept small: later specs add their own checks here. |
 | `components/` | exists | Reusable components. Receive text and data through props, never read dictionaries themselves. |
@@ -118,6 +118,6 @@ Decided in `decisions/0009-styling-design-tokens-tailwind.md`, `0010-icons-lucid
 | Provisional hosting of the placeholder page on Vercel | `decisions/0012-provisional-hosting-vercel.md` | accepted |
 | Playwright as end-to-end test runner | `decisions/0013-e2e-test-runner.md` | accepted |
 | Shopify as the commerce backend, headless | `decisions/0014-shopify-headless-commerce.md` | accepted |
-| Rate limit of the search suggestions in the hosting firewall | `decisions/0016-search-rate-limit.md` | accepted |
+| Rate limit of the search suggestions and the cart in the hosting firewall | `decisions/0016-search-rate-limit.md` | accepted |
 
 Withdrawn decisions, and why, are listed in `decisions/README.md`. Cookie consent management is still open (no ADR yet; its direction is in `../AGENTS.md`).

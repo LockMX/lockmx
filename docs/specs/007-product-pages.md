@@ -150,13 +150,13 @@ These came from the spec, not from the owner. The owner approved them with the s
    - the quote address (`crew@lockmx.com` until told otherwise);
    - the notice that goods made to the buyer's specifications have no right of withdrawal (DL 24/2014, art. 17.º). Built on 2026-11-30 with the team's own text, which the client may change (T10 notes). It is provisional: checking the current wording of art. 17.º and art. 4.º in the Diário da República is a launch condition (rule of `../compliance/README.md`).
 6. **The cart cookie and consent.** The cookie consent decision is still open; the owner set its direction on 2026-11-30 (`../compliance/cookies.md`, "Open").
-7. **Rate limit of the cart actions.** They write to Shopify for any visitor. A firewall rule in the style of ADR 0016 is decided before launch; it waits for the owner. Found on 2026-11-30:
+7. **Rate limit of the cart actions.** Resolved by the owner on 2026-11-30: ADR 0016's rule is widened to the cart actions (header `next-action`) and `/api/cart/count`, same numbers, one budget per address (`../decisions/0016-search-rate-limit.md`). The owner changes the rule in the Vercel dashboard when this spec is merged, with the Log action first. Found on 2026-11-30:
    - a Server Action "runs as a POST request against the page that invokes it" (Next.js 16.3.6 bundled docs, `01-app/02-guides/server-actions.md`), so the actions have no address of their own;
    - Vercel Hobby allows one rate limiting rule per project, and ADR 0016's rule on `/api/search` takes it;
    - a custom rule can join conditions with OR, match a request header with the "Exists" operator, and match a "Server Action Name" parameter (Vercel docs, rule configuration, last updated 2025-04-21; custom rules, 2026-09-10; rate limiting, 2026-08-28). How one rule's counter is shared across OR conditions is not documented;
    - `GET /api/cart/count` also reads Shopify when a cart cookie exists.
 
-   The options for the owner: widen the single rule to the cart (one per-IP budget shared by search and cart), or the Pro plan; and the numbers.
+   The options were widening the single rule or the Pro plan; the owner chose the first.
 8. **Warranty text** (C7), with legal review. The row stays out until it exists.
 9. **English product titles and handles**, and pagination past 250 products. Carried from spec 005.
 

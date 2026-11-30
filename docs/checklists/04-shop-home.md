@@ -16,7 +16,7 @@ All paths are inside `apps/web/` unless they start with `docs/` or `.github/`.
   - A collection with the handle exactly `featured`: the products of the carousel.
   - A menu with the handle `shop` (Content > Menus) whose top-level items link to the section collections, in the order the shop shows them.
   - Products published to the Headless channel, with photographs and titles in both languages.
-- A hosting provider with a firewall that can rate-limit one path (ADR 0016: Vercel).
+- A hosting provider with a firewall that can rate-limit by path and by request header (ADR 0016: Vercel).
 
 ## Steps
 
@@ -31,7 +31,7 @@ All paths are inside `apps/web/` unless they start with `docs/` or `.github/`.
 9. **Source choice.** `src/server/shop/shop-listing.ts` (`getShopSections`, wrapped in `React.cache`, `findShopSection`, `getShopProducts`) and `src/server/shop/home-catalogue.ts` (`getFeaturedProducts`, the collection `FEATURED_COLLECTION`) read the store when `getShopifyConfig()` gives a config and the examples only when it gives `null`. A connected store that fails gives an empty listing or hides "Destaques", never examples. A handle that is not a section gives not found. Tests: `server/shop/connected-store.test.ts` and the tests beside each module.
 10. **Images.** `next.config.ts`: `images.remotePatterns` with `https://cdn.shopify.com/s/files/**` and no `search`, since Shopify's addresses carry `?v=`.
 11. **Search.** `src/lib/shop/search.ts` (a search is 2 to 100 characters, spaces collapsed, control characters removed), `src/server/shopify/search.ts` (`predictiveSearch` for `SUGGESTION_LIMIT` suggestions, `search` for the listing), `src/server/shop/search-suggestions.ts` (validates first, then the store or the examples), `src/app/api/search/route.ts` (`GET`, reads `q` and `lang`, 400 for a language the site does not have). The browser side, `src/components/site/use-shop-suggestions.ts`, waits `SUGGESTION_DELAY_MS` (250) after the last key, cancels the request before, and treats a 429 or any failure as no suggestion. The text is sent in lower case, so the cache is shared by case variants.
-12. **Rate limit.** In the hosting firewall, the rule of ADR 0016: path equals `/api/search` and method `GET`, fixed window of 60 s, 100 requests, key IP, default action (429). Create it with the Log action first and switch it to Rate Limit once the log shows it matches. It cannot be tested locally or in CI.
+12. **Rate limit.** In the hosting firewall, the rule of ADR 0016: path equals `/api/search` (since spec 007 also `/api/cart/count` and the header `next-action`, joined with OR, `05-product-pages.md`), fixed window of 60 s, 100 requests, key IP, default action (429). Create it with the Log action first and switch it to Rate Limit once the log shows it matches. It cannot be tested locally or in CI.
 13. **End-to-end on example data.** `playwright.config.ts` sets `SHOPIFY_STORE_DOMAIN` and `SHOPIFY_PRIVATE_ACCESS_TOKEN` to empty strings on the test server, so CI needs no store and a developer's `.env.local` does not leak into the run.
 14. **Dictionaries and docs.** Every string in `src/server/i18n/messages/pt.ts` and `en.ts`. Update `docs/architecture.md` and the spec.
 

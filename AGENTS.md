@@ -68,7 +68,7 @@ Online store for LockMX (motocross products: tyres and racks for carrying equipm
 
 - Decided: Next.js, pnpm monorepo, a single web app. The shop is Shopify behind this frontend (headless, ADR 0014): catalogue, stock, orders, customers and their accounts, checkout, payments and the account and order emails live on Shopify. The project has no database, authentication or transactional email of its own.
 - Hosting: Vercel, Hobby plan; a paid plan is considered after the shop is launched (ADR 0007).
-- Search suggestions: rate limit in the hosting firewall (ADR 0016).
+- Search suggestions and the cart: rate limit in the hosting firewall (ADR 0016).
 - Shop: spec 005 is in progress, only T11 left (waits for the supplier).
 - Spec 006, visual refinements (motion, section titles, footer), is done.
 - Spec 007, the product pages and the cart, is in progress: T1 to T12 done, only T13 left (waits for the supplier) (`docs/specs/007-product-pages.md`). The customer garage is a separate idea on the branch `idea/customer-garage`.
