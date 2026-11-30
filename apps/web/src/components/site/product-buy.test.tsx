@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ProductBuy, type ProductBuyLabels } from "@/components/site/product-buy";
@@ -147,6 +147,18 @@ describe("ProductBuy", () => {
     const toast = await screen.findByRole("status");
     expect(within(toast).getByText("Adicionado ao carrinho")).toBeTruthy();
     expect(within(toast).getByText("Sem stock suficiente: a quantidade foi ajustada.")).toBeTruthy();
+  });
+
+  // A Server Action rejects when no answer of its own comes back: no network,
+  // or the firewall's 429 over the rate limit (ADR 0016).
+  test("an addition that never reached the store says so, and the page stays", async () => {
+    vi.mocked(addToCart).mockRejectedValue(new Error("An unexpected response was received from the server."));
+    view(product());
+
+    await userEvent.click(addButton());
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Não foi possível adicionar.");
+    await waitFor(() => expect(addButton().hasAttribute("disabled")).toBe(false));
   });
 
   test("a failed addition says why", async () => {

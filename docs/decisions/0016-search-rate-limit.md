@@ -37,7 +37,7 @@ Why 100 a minute: a person sends a few requests per search, so 100 leaves room f
 
 Widened on 2026-11-30 (owner): the one rule of the Hobby plan covers the cart too, with the same numbers, a budget per address shared by search and cart. A very busy person in one minute sends about 20 counts (pages), 30 searches and 20 cart changes, about 70. The conditions are joined only with OR: the documentation does not say how AND and OR group in one rule. The first rule's "method equals `GET`" is left out for that reason; `/api/search` answers only `GET`. Whether all the conditions of one rule share one counter per address is not documented; it is checked in the dashboard's log when the rule is changed.
 
-Over the limit the firewall answers 429 itself; the search bar treats it, like any failure, as no suggestion. The header then shows no count, as for any failed answer. How the cart's buttons show a 429 answer to a Server Action was not checked: it cannot be produced locally. The listing (`/shop?q=`) is a page, not this endpoint, and is not under this rule.
+Over the limit the firewall answers 429 itself; the search bar treats it, like any failure, as no suggestion. The header then shows no count, as for any failed answer. A 429 to a Server Action makes the action reject in the browser ("An unexpected response was received from the server.", `server-action-reducer.js` of Next.js 16.3.6); the cart's buttons catch it and say the store could not be reached (`apps/web/src/components/site/reach-cart.ts`). The listing (`/shop?q=`) is a page, not this endpoint, and is not under this rule.
 
 The rule is not in the repository: the page on custom rules says `vercel.json` supports only the `challenge` and `deny` actions. This table is its record.
 

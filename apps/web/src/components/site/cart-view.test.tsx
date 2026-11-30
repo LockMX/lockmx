@@ -124,6 +124,26 @@ describe("CartView", () => {
     expect(screen.getByText("Exemplo")).toBeTruthy();
   });
 
+  // No answer of the action's own: no network, or the firewall's 429 (ADR 0016).
+  test("a change that never reached the store says so, and keeps the cart", async () => {
+    vi.mocked(removeLine).mockRejectedValue(new Error("An unexpected response was received from the server."));
+    view(cart(1));
+
+    await userEvent.click(screen.getByRole("button", { name: /^Remover/ }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Não foi possível falar com a loja.");
+    expect(screen.getByRole("button", { name: /^Remover/ })).toBeTruthy();
+  });
+
+  test("a checkout that never reached the store says so", async () => {
+    vi.mocked(goToCheckout).mockRejectedValue(new Error("Failed to fetch"));
+    view(cart(1));
+
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar compra" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Não foi possível falar com a loja.");
+  });
+
   test("goes to checkout, and says why when it cannot", async () => {
     vi.mocked(goToCheckout).mockResolvedValue({ ok: false, failure: "unavailable" });
     view(cart(1));
