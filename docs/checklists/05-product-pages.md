@@ -41,6 +41,7 @@ All paths are inside `apps/web/` unless they start with `docs/`.
 - The cart count is lost on the next page in WebKit only: a `Secure` cookie set over `http://localhost`. It is `Secure` everywhere but localhost itself.
 - WebKit on Windows reports every cookie as `SameSite=None` in Playwright: read the attributes in the `Set-Cookie` header.
 - A public page becomes dynamic: something in the layout read the cookie. The count is fetched in the browser.
+- The error page after a cart button, with no network or over the rate limit: a Server Action with no answer of its own rejects in the browser. Call every action through `reachCart`.
 - An expired cart is not seen as one: `cartLinesAdd` on a cart id that does not exist answers a non-null cart with a user error on `cartId` (code `INVALID`). Map by the error, not only by a null cart.
 - A cart line goes past 10: Shopify merges lines of the same variant. Read the cart before adding.
 - An end-to-end run in Firefox times out at random: other heavy work on the machine at the same time. Run the suite alone.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { reachCart } from "@/components/site/reach-cart";
 import { Badge, Button, ButtonLink, CartLine, Price } from "@/components/ui";
 import type { Locale } from "@/lib/i18n/config";
 import { MAX_LINE_QUANTITY, type Cart, type CartFailure, type CartWarning } from "@/lib/shop/cart";
@@ -64,7 +65,7 @@ export function CartView({ cart: initial, locale, priceLocale, shopHref, labels 
   function apply(action: () => Promise<CartActionResult>) {
     setFailure(null);
     startTransition(async () => {
-      const result = await action();
+      const result = await reachCart(action);
       if (!result.ok) {
         setFailure(result.failure);
         if (result.failure === "not-found") setCart(null);
@@ -89,7 +90,7 @@ export function CartView({ cart: initial, locale, priceLocale, shopHref, labels 
   function checkout() {
     setFailure(null);
     startTransition(async () => {
-      const result = await goToCheckout(locale);
+      const result = await reachCart(() => goToCheckout(locale));
       if (!result.ok) setFailure(result.failure);
     });
   }

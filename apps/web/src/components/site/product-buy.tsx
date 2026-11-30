@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { summaryPrice } from "@/components/site/product-price";
+import { reachCart } from "@/components/site/reach-cart";
 import { StockStatus, type StockStatusLabels } from "@/components/site/stock-status";
 import { Button, ButtonLink, Price, QuantityStepper, Radio, Toast, Toaster } from "@/components/ui";
 import type { Locale } from "@/lib/i18n/config";
@@ -127,7 +128,7 @@ export function ProductBuy({ product, locale, priceLocale, labels, cartHref, pay
     if (!chosen || reason) return;
     setFailure(null);
     startTransition(async () => {
-      const result = await addToCart(locale, chosen.id, quantity);
+      const result = await reachCart(() => addToCart(locale, chosen.id, quantity));
       if (!result.ok) {
         setFailure(result.failure);
         return;
