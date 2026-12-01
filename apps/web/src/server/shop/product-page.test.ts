@@ -107,7 +107,8 @@ describe("productMetadata", () => {
 });
 
 // The payment row of the buying column (T8, open point 3): the methods the
-// owner listed on 2026-11-30, with or without the store.
+// owner listed on 2026-11-30 (Multibanco added on 2026-12-01), with or
+// without the store.
 describe("productViewProps", () => {
   test.each([
     ["pt", "Transferência bancária"],
@@ -123,6 +124,7 @@ describe("productViewProps", () => {
       "Google Pay",
       "Klarna",
       "MB WAY",
+      "Multibanco",
       transfer,
     ]);
   });

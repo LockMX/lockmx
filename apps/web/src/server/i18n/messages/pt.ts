@@ -190,7 +190,7 @@ export const pt = {
       current: "Agora",
     },
     // The payment methods the shop takes, in this order (owner, 2026-11-30).
-    paymentMethods: ["Shop Pay", "Visa", "Mastercard", "Apple Pay", "Google Pay", "Klarna", "MB WAY", "Transferência bancária"],
+    paymentMethods: ["Shop Pay", "Visa", "Mastercard", "Apple Pay", "Google Pay", "Klarna", "MB WAY", "Multibanco", "Transferência bancária"],
     // The product opened in a panel over the page (spec 007).
     panel: {
       close: "Fechar",
