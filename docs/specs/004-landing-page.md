@@ -1,6 +1,6 @@
 # 004. Public site shell and landing page
 
-- Status: in progress (approved by the owner on 2026-10-09). T7 is split (2026-11-17): the privacy policy, the terms and the return policy are done; the company page and the cookie policy wait for the client. The landing page it built was replaced by spec 005, which made it the home of the shop and moved contact to the page `/contact`.
+- Status: in progress (approved by the owner on 2026-10-09). T7 is split (2026-11-17): the privacy policy, the terms and the return policy are done; the company page waits for the client. The cookie policy page (`/cookies`) moved to the cookie consent spec on 2026-12-01 (owner, who writes its text; `../../AGENTS.md`). The landing page it built was replaced by spec 005, which made it the home of the shop and moved contact to the page `/contact`.
 - Idea: `../ideas/project-brief.md`
 - Decisions: `../decisions/0013-e2e-test-runner.md`, `../decisions/0014-shopify-headless-commerce.md`, `../decisions/0008-i18n-native-next.md`, `../decisions/0009-styling-design-tokens-tailwind.md`, `../decisions/0001-monorepo-single-web-app.md`
 

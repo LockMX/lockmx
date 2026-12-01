@@ -69,9 +69,11 @@ Online store for LockMX (motocross products: tyres and racks for carrying equipm
 - Decided: Next.js, pnpm monorepo, a single web app. The shop is Shopify behind this frontend (headless, ADR 0014): catalogue, stock, orders, customers and their accounts, checkout, payments and the account and order emails live on Shopify. The project has no database, authentication or transactional email of its own.
 - Hosting: Vercel, Hobby plan; a paid plan is considered after the shop is launched (ADR 0007).
 - Search suggestions and the cart: rate limit in the hosting firewall (ADR 0016).
+- Spec 004 is in progress: only T7's company page is left (waits for the client's data). The cookie policy page moved to the cookie consent spec (owner, 2026-12-01).
 - Shop: spec 005 is in progress, only T11 left (waits for the supplier).
 - Spec 006, visual refinements (motion, section titles, footer), is done.
 - Spec 007, the product pages and the cart, is in progress: T1 to T12 done, only T13 left (waits for the supplier) (`docs/specs/007-product-pages.md`). The customer garage is a separate idea on the branch `idea/customer-garage`.
-- Open (ADR and spec before building): cookie consent management. Direction set by the owner on 2026-11-30: the owner writes the cookie policy and the consent banner is built in this project, with no third-party tool.
+- Open (ADR and spec before building): cookie consent management. Direction set by the owner on 2026-11-30: the owner writes the cookie policy and the consent banner is built in this project, with no third-party tool. That spec includes the cookie policy page (`/cookies`).
+- Launch conditions, in one list: `docs/runbooks/launch.md`.
 - Accepted: Vitest as unit test runner (ADR 0004), Playwright as end-to-end test runner (ADR 0013).
 - Web app specific rules: `apps/web/AGENTS.md`.
