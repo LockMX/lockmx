@@ -23,8 +23,9 @@ All project documentation lives in `docs/`. This file is the index and explains 
 | `design/` | The design system: foundations, accessibility, components and brand. See `design/README.md`. |
 | `workflow.md` | Rules for executing each task: commits, tests, branches. |
 | `architecture.md` | Current structure, layers and boundaries, linking to the ADRs behind each choice. |
+| `runbooks/` | Operational procedures. Now: `launch.md`, the conditions before launch. |
 
-Created only when there is real content: further `integrations/` files (for example invoicing) and `runbooks/` (deploy, backups, incidents).
+Created only when there is real content: further `integrations/` files (for example invoicing) and further `runbooks/` (deploy, backups, incidents).
 
 ## Documentation rules
 

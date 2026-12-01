@@ -2,7 +2,7 @@
 
 Repeats what spec 004 (`../specs/004-landing-page.md`) built: end-to-end tests, the address of the site and page metadata, the shell of every public page (skip link, header with a menu for narrow screens, footer), the not-found and error pages, sitemap and robots, the landing page, the modular system page and the placeholder legal pages; and the motion and footer of spec 006 (`../specs/006-visual-refinements.md`). Decisions: `../decisions/0013-e2e-test-runner.md`.
 
-**Not finished:** the company information and policy pages (T7 of the spec) wait for the client's data and texts. Steps 11 and the last line of "Verification" describe the placeholders that stand in for them; the site cannot be launched with them.
+**Not finished:** the company information page (T7 of the spec) waits for the client's data, and the cookie policy page moved to the cookie consent spec (owner, 2026-12-01). Steps 11 and the last line of "Verification" describe the placeholders that stand in for them; the site cannot be launched with them.
 
 All paths are inside `apps/web/` unless they start with `docs/` or `.github/`.
 
@@ -56,7 +56,7 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` (it includes 
 | `/pt`, `/en` | 200, one `h1`, header, footer, canonical link to itself |
 | `/pt/modular-system` | 200, title `Sistema modular | LockMX`, header link marked as current |
 | `/pt/no-such-page` | 404, translated page inside the shell |
-| `/sitemap.xml` | In both locales, absolute: the home page, `/modular-system`, `/contact`, `/privacy-policy`, `/terms` and `/returns`; no placeholder |
+| `/sitemap.xml` | In both locales, absolute: the home page, `/modular-system`, `/contact`, `/privacy-policy`, `/terms` and `/returns`; no placeholder (without the store; with it, the shop pages too, `05-product-pages.md`) |
 | `/robots.txt` | `Allow: /` and the sitemap address |
 | `/pt` with `COMING_SOON=true` | The placeholder, with `X-Robots-Tag: noindex` |
 | `/pt/company` | 200, "Em implementação", `noindex`, not in the sitemap |

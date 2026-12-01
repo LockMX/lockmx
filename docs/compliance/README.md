@@ -16,4 +16,4 @@ Legal and regulatory requirements that the site and the shop must meet, each wit
 
 ## Planned
 
-Consent management for cookies, privacy policy and processor inventory, terms of sale, invoicing certified by the tax authority. They get their own file when their spec starts.
+Privacy policy and processor inventory, terms of sale, invoicing certified by the tax authority. They get their own file when their spec starts.
