@@ -31,7 +31,14 @@ A technical record from the sources below, not legal advice. The texts are revie
   - **Legitimate interest** cannot be the basis for placing or reading cookies (paragraph 24).
   - **"Essential" means essential.** Classifying non-essential cookies as essential is a breach. Cookies that keep a visitor's preferences about a service "should be deemed essential" (paragraphs 26 and 30), which covers the cookie that stores the consent choice.
   - **Withdrawal** must be "as easy as to give consent" and available at any time, through an icon or a link in a visible, standard place (paragraphs 32 and 34).
-- **Not read:** EDPB Guidelines 05/2020 on consent. The URL tried gave 404 on 2026-12-01. How long a consent stays valid before it is asked again is still open.
+- **Consent itself.** EDPB Guidelines 05/2020 on consent (version 1.1, 4 May 2020), read on 2026-12-01:
+  - **Cookie walls.** Access to the site must not depend on accepting cookies (paragraphs 39 to 41).
+  - **One consent per purpose** (paragraphs 42 to 44).
+  - **No implied consent.** Scrolling or continuing to browse is not consent (paragraphs 84 and 86).
+  - **A new purpose needs a new consent** (paragraph 90).
+  - **Proof.** The controller must be able to show how and when consent was obtained, without collecting more than needed (paragraphs 104 to 108).
+  - **Duration.** "There is no specific time limit in the GDPR for how long consent will last" (paragraph 110). The EDPB recommends refreshing it "at appropriate intervals" (paragraph 111).
+  - **Withdrawal** is as easy as giving consent, through the same interface, without detriment (paragraphs 113 and 114).
 
 ## What the site sets now
 
@@ -70,12 +77,12 @@ Proposal: B. The short life is a session cookie or a few hours, to choose in the
 
 ## Open questions
 
-1. **With the owner:** is GA4, or any other measurement tool, in place at launch?
-2. **With the owner:** option B for the cart cookie, and how short its life is without consent.
-3. How long a consent is kept before asking again. This needs a source: EDPB Guidelines 05/2020 to read.
+1. ~~Is GA4 in place at launch?~~ Yes (owner, 2026-12-01).
+2. ~~The cart cookie~~: option B, and without consent it lasts the browser session (owner, 2026-12-01).
+3. How long a consent is kept before asking again: no number in the sources read (EDPB 05/2020, paragraphs 110 and 111). The owner chooses it in the spec.
 4. Shopify's checkout, on another domain, sets its own cookies and may show its own banner. Shopify's consent tools (the Customer Privacy API) are not researched: whether our choice can be passed to it.
 5. The privacy policy (`apps/web/src/server/site/policies/`) does not mention cookies (checked 2026-12-01); whether it should point to the cookie policy goes to the legal review.
 
 ## Outcome
 
-To be written: ADR 0017 (where the choice is kept and how scripts wait for it) and spec 008.
+ADR 0017 (`../decisions/0017-cookie-consent.md`). Spec 008 to be written.
