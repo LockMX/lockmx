@@ -184,7 +184,7 @@ export const en: Messages = {
       current: "Now",
     },
     // The payment methods the shop takes, in this order (owner, 2026-11-30).
-    paymentMethods: ["Shop Pay", "Visa", "Mastercard", "Apple Pay", "Google Pay", "Klarna", "MB WAY", "Bank transfer"],
+    paymentMethods: ["Shop Pay", "Visa", "Mastercard", "Apple Pay", "Google Pay", "Klarna", "MB WAY", "Multibanco", "Bank transfer"],
     // The product opened in a panel over the page (spec 007).
     panel: {
       close: "Close",
