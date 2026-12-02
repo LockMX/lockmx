@@ -1,6 +1,6 @@
 # 0017. Cookie consent built in the site
 
-- Status: proposed
+- Status: accepted (owner, 2026-12-02)
 - Date: 2026-12-01
 
 ## Context
@@ -34,7 +34,7 @@ Constraints from the code:
    - The cart's Server Actions read it to choose the life of `lockmx_cart`.
    - A cookie that keeps the visitor's preferences about the service counts as essential (EDPB taskforce, paragraph 30).
    - When the version changes, because a purpose is added, the banner asks again (EDPB 05/2020, paragraph 90).
-   - How long the choice is kept is set by the owner in the spec. No source read gives a number.
+   - The choice is kept for 6 months; after that the banner asks again (owner, 2026-12-02). No source read gives a number: the EDPB asks to refresh consent "at appropriate intervals" (05/2020, paragraph 111).
 3. **The banner is a client component** that reads `lockmx_consent` after hydration, like the cart count, so the pages stay static.
    - It shows when there is no valid choice.
    - The same component opens from a link in the footer, on every page, to change or withdraw the choice.
@@ -66,7 +66,8 @@ Constraints from the code:
 - **No server record of consent.** Without a database, the proof is the visitor's own cookie (version and date), and the text shown at each version is in git history. EDPB 05/2020 (paragraph 108) gives a session record as an example; whether this is enough goes to the legal review (`../runbooks/launch.md`).
 - **The privacy policy** has to name Google Analytics and Google's role (processor or joint controller), which is not researched yet. It goes to the legal review.
 - **Shopify's checkout**, on Shopify's domain, sets its own cookies and may show its own banner. Passing this choice to it (Shopify's Customer Privacy API) is not researched; the spec states it as open.
-- GA4's cookies last 2 years by default. Their life can be set in GA4's admin, from "immediately" to 25 months. The spec proposes a value.
+- GA4's cookies keep their default life of 2 years (owner, 2026-12-02). It can be set in GA4's admin, from "immediately" to 25 months.
+- The GA4 property is created by the owner. An Analytics account is "a collection of properties whose data is owned by a single legal entity" (Google, answer 9679158, read 2026-12-02), so whose account holds it is a point for the legal review.
 
 ## Sources
 
@@ -77,4 +78,5 @@ Constraints from the code:
 - Google, consent mode setup, https://developers.google.com/tag-platform/security/guides/consent, and overview, https://developers.google.com/tag-platform/security/concepts/consent-mode (read 2026-12-01): the consent types; `gtag('consent', 'default', ...)` before any `config` or `event`; `update` for every change, including back to `denied`; basic mode blocks the tags until consent, advanced mode sends measurements without cookies while denied; consent mode does not save the choice.
 - Google Analytics, "[GA4] Cookie usage on websites", https://support.google.com/analytics/answer/11397207 (read 2026-12-01): `_ga` and `_ga_<container-id>`, first party, 2 years by default, configurable from "immediately" to 25 months.
 - Next.js 16.3.6 bundled docs, `01-app/02-guides/third-party-libraries.md` (read 2026-12-01): `@next/third-parties` and its `GoogleAnalytics` component.
+- Google Analytics, "[GA4] Google Analytics account structure", https://support.google.com/analytics/answer/9679158, and "Set up Analytics for a website and/or app", https://support.google.com/analytics/answer/9304153 (read 2026-12-02): an account belongs to one legal entity; a separate account for a separate business.
 - CNPD, diretrizes and orientações pages, https://www.cnpd.pt/decisoes/diretrizes/ (read 2026-12-01): no guidance on cookies found.

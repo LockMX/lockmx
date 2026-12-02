@@ -79,10 +79,10 @@ Proposal: B. The short life is a session cookie or a few hours, to choose in the
 
 1. ~~Is GA4 in place at launch?~~ Yes (owner, 2026-12-01).
 2. ~~The cart cookie~~: option B, and without consent it lasts the browser session (owner, 2026-12-01).
-3. How long a consent is kept before asking again: no number in the sources read (EDPB 05/2020, paragraphs 110 and 111). The owner chooses it in the spec.
+3. ~~How long a consent is kept before asking again~~: 6 months (owner, 2026-12-02). No number in the sources read (EDPB 05/2020, paragraphs 110 and 111).
 4. Shopify's checkout, on another domain, sets its own cookies and may show its own banner. Shopify's consent tools (the Customer Privacy API) are not researched: whether our choice can be passed to it.
 5. The privacy policy (`apps/web/src/server/site/policies/`) does not mention cookies (checked 2026-12-01); whether it should point to the cookie policy goes to the legal review.
 
 ## Outcome
 
-ADR 0017 (`../decisions/0017-cookie-consent.md`). Spec 008 to be written.
+ADR 0017 (`../decisions/0017-cookie-consent.md`), accepted on 2026-12-02. Spec 008 to be written.
