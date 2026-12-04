@@ -313,6 +313,26 @@ export const pt = {
     pending: "Em implementação",
     home: "Voltar ao início",
   },
+  cookieConsent: {
+    title: "Cookies neste site",
+    text: "Usamos os cookies de que o site precisa para funcionar. Com a sua autorização, guardamos também o seu carrinho durante 30 dias. Pode mudar a sua escolha quando quiser.",
+    policyLink: "Política de cookies",
+    acceptAll: "Aceitar todos",
+    refuseAll: "Recusar todos",
+    choose: "Escolher",
+    save: "Guardar escolha",
+    purposes: {
+      necessary: {
+        label: "Necessários",
+        description: "Para o site e o carrinho funcionarem. Estão sempre ativos.",
+      },
+      cart: {
+        label: "Lembrar o carrinho",
+        description:
+          "Guarda o carrinho durante 30 dias, mesmo depois de fechar o navegador. Sem esta opção, o carrinho dura até fechar o navegador.",
+      },
+    },
+  },
   notFound: {
     title: "Página não encontrada",
     message: "O endereço que abriste não existe ou mudou.",

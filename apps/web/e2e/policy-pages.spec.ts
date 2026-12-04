@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // The policy texts kept in the repository (spec 004, T7).
 const pages = [

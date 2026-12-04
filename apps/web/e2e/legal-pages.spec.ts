@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // The pages that still wait for the company data and the policy texts of the
 // client (spec 004, T7) only say they are being prepared. The policies with

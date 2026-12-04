@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // The landing page as the home of the shop (spec 005, decision 1), with the
 // example data: every section of the shop has a large card.
