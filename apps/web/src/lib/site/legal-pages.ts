@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n/config";
 import {
+  cookiePolicyPath,
   localizedPath,
   privacyPolicyPath,
   returnPolicyPath,
@@ -12,7 +13,7 @@ import {
 export const legalPagePaths = {
   company: "/company",
   privacy: privacyPolicyPath,
-  cookies: "/cookies",
+  cookies: cookiePolicyPath,
   terms: termsPath,
   returns: returnPolicyPath,
 } as const;

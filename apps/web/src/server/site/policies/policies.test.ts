@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { siteCookies } from "@/lib/consent/cookies";
 import { locales } from "@/lib/i18n/config";
 import { localizedPath, publicPaths } from "@/lib/site/public-paths";
 import {
@@ -106,7 +107,26 @@ describe.each(policies)("the translation of the %s policy", (name) => {
 });
 
 describe("policies", () => {
-  test("are the privacy policy, the terms and the return policy", () => {
-    expect(policies).toEqual(["privacy", "terms", "returns"]);
+  test("are the privacy policy, the cookie policy, the terms and the return policy", () => {
+    expect(policies).toEqual(["privacy", "cookies", "terms", "returns"]);
+  });
+});
+
+// Spec 008, decision 12: the table is built from the list of cookies.
+describe.each(locales)("the cookie policy in %s", (locale) => {
+  test("has one table row per cookie the site sets, in the list's order", () => {
+    const tables = getPolicy("cookies", locale).blocks.filter((block) => block.kind === "table");
+
+    expect(tables).toHaveLength(1);
+    const names = tables[0].rows.map((row) => row[0].map((run) => (typeof run === "string" ? run : run.text)).join(""));
+    expect(names).toEqual(siteCookies.map((cookie) => cookie.name));
+  });
+
+  test("links to Shopify's privacy and cookie policies", () => {
+    const hrefs = runs(getPolicy("cookies", locale)).map(runHref);
+
+    expect(hrefs).toContain("https://www.shopify.com/legal/privacy");
+    expect(hrefs).toContain("https://www.shopify.com/legal/cookies");
+    expect(hrefs).toContain("mailto:privacy@lockmx.com");
   });
 });

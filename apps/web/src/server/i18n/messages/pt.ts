@@ -307,6 +307,7 @@ export const pt = {
     privacy: "Política de privacidade",
     privacyDescription: "A política de privacidade da LockMX.",
     cookies: "Política de cookies",
+    cookiesDescription: "A política de cookies da LockMX.",
     terms: "Termos e condições",
     termsDescription: "Os termos e condições da LockMX.",
     returns: "Política de devolução",

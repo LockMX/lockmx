@@ -1,8 +1,8 @@
 import { expect, test } from "./fixtures";
 
-// The pages that still wait for the company data and the policy texts of the
-// client (spec 004, T7) only say they are being prepared. The policies with
-// their text are in policy-pages.spec.ts.
+// The page that still waits for the company data of the client (spec 004,
+// T7) only says it is being prepared. The policies with their text are in
+// policy-pages.spec.ts.
 const locales = [
   {
     path: "/pt",
@@ -11,7 +11,6 @@ const locales = [
     home: "Voltar ao início",
     pages: [
       { slug: "company", title: "Informação da empresa" },
-      { slug: "cookies", title: "Política de cookies" },
     ],
   },
   {
@@ -21,7 +20,6 @@ const locales = [
     home: "Back to home",
     pages: [
       { slug: "company", title: "Company information" },
-      { slug: "cookies", title: "Cookie policy" },
     ],
   },
 ];
@@ -79,12 +77,10 @@ for (const locale of locales) {
   }
 }
 
-test("the sitemap does not list the pages while they are placeholders", async ({ request }) => {
+test("the sitemap does not list the page while it is a placeholder", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
 
-  for (const slug of ["company", "cookies"]) {
-    expect(xml).not.toContain(`/${slug}<`);
-  }
+  expect(xml).not.toContain("/company<");
 });
 
 test("the footer does not scroll sideways at 320 px with the legal links", async ({ page }) => {
