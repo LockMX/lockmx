@@ -134,7 +134,7 @@ These came from the spec, not from the owner. The owner approved them with the s
     - it is `HttpOnly`, `Secure` and `SameSite=Lax`, for 30 days;
     - only Server Functions set it.
 
-    It is needed for a service the visitor asked for. Amended by ADR 0017 (open point 6): without consent it is a session cookie, and it lasts 30 days only with consent; spec 008, T2, builds it.
+    It is needed for a service the visitor asked for. Amended by ADR 0017 (open point 6): without consent it is a session cookie, and it lasts 30 days only with consent. Built by spec 008, T2.
 
     As built: without the store the cookie also holds the example lines (T7 notes), and it is not `Secure` on a request to localhost itself (T8 notes). The inventory is `../compliance/cookies.md`.
 
