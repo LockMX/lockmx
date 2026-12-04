@@ -3,6 +3,7 @@ import {
   SiteNavigationLink,
   type SiteNavigationItem,
 } from "@/components/site/site-navigation";
+import { CookieSettingsButton } from "@/components/site/cookie-settings-button";
 import { IconButton, Logo, type IconName } from "@/components/ui";
 
 // The official platform of the electronic Complaints Book (DL 156/2005, art. 5.º-B).
@@ -49,6 +50,8 @@ type SiteFooterProps = {
   /** The company page and the policy texts. */
   legalItems: SiteNavigationItem[];
   complaintsBookLabel: string;
+  /** Reopens the cookie banner (spec 008, decision 11). */
+  cookieSettingsLabel: string;
   copyright: string;
   credits: SiteFooterCredits;
 };
@@ -67,6 +70,7 @@ export function SiteFooter({
   legalTitle,
   legalItems,
   complaintsBookLabel,
+  cookieSettingsLabel,
   copyright,
   credits,
 }: SiteFooterProps) {
@@ -107,6 +111,9 @@ export function SiteFooter({
                   >
                     {complaintsBookLabel}
                   </a>
+                </li>
+                <li>
+                  <CookieSettingsButton label={cookieSettingsLabel} />
                 </li>
               </ul>
             </nav>

@@ -15,6 +15,7 @@ const locales = [
     emptyCart: "O teu carrinho está vazio.",
     toShop: "Ir para a loja",
     complaintsBook: "Livro de Reclamações",
+    cookieSettings: "Definições de cookies",
     copyright: `LockMX © ${new Date().getFullYear()}. Todos os direitos reservados.`,
     credits: "Desenvolvido por",
     developer: "Ricardo Rato (abre num novo separador)",
@@ -35,6 +36,7 @@ const locales = [
     emptyCart: "Your cart is empty.",
     toShop: "Go to the shop",
     complaintsBook: "Complaints Book",
+    cookieSettings: "Cookie settings",
     copyright: `LockMX © ${new Date().getFullYear()}. All rights reserved.`,
     credits: "Developed by",
     developer: "Ricardo Rato (opens in a new tab)",
@@ -267,6 +269,11 @@ for (const locale of locales) {
 
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", "https://www.livroreclamacoes.pt");
+    });
+
+    // Spec 008, decision 11: the footer is the same on every public page.
+    test("has the cookie settings button in the footer", async ({ page }) => {
+      await expect(page.getByRole("contentinfo").getByRole("button", { name: locale.cookieSettings })).toBeVisible();
     });
 
     test("ends the footer with the copyright of this year and the credits", async ({ page }) => {

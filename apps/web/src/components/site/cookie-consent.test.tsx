@@ -1,8 +1,9 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { CookieConsent } from "@/components/site/cookie-consent";
 import { CONSENT_COOKIE, encodeConsent } from "@/lib/consent/consent";
+import { openCookieSettings } from "@/lib/consent/cookie-settings";
 import { readConsent } from "@/lib/consent/consent-browser";
 import { en } from "@/server/i18n/messages/en";
 import { applyCartConsent } from "@/server/shop/consent-actions";
@@ -153,5 +154,67 @@ describe("CookieConsent, with a valid choice", () => {
     renderBanner();
 
     expect(region()).toBeNull();
+  });
+});
+
+// Spec 008, T4 (decision 11).
+describe("CookieConsent, opened from the footer", () => {
+  function renderWithOpener(choice: { cart: boolean }) {
+    document.cookie = `${CONSENT_COOKIE}=${encodeConsent(choice, new Date())}; Path=/`;
+    render(
+      <>
+        <button type="button" onClick={openCookieSettings}>
+          Cookie settings
+        </button>
+        <CookieConsent messages={messages} policyHref={POLICY} />
+      </>,
+    );
+    return screen.getByRole("button", { name: "Cookie settings" });
+  }
+
+  test("opens the second layer with the saved choice", async () => {
+    const user = userEvent.setup();
+    await user.click(renderWithOpener({ cart: true }));
+
+    const cart = screen.getByRole("switch", { name: messages.purposes.cart.label }) as HTMLInputElement;
+    expect(cart.checked).toBe(true);
+    expect(screen.queryByRole("button", { name: messages.acceptAll })).toBeNull();
+    expect(document.activeElement).toBe(cart);
+  });
+
+  test("withdrawing saves the cart switched off, calls the action and gives the focus back", async () => {
+    const user = userEvent.setup();
+    const opener = renderWithOpener({ cart: true });
+
+    await user.click(opener);
+    await user.click(screen.getByRole("switch", { name: messages.purposes.cart.label }));
+    await user.click(screen.getByRole("button", { name: messages.save }));
+
+    expect(readConsent()).toEqual({ cart: false });
+    expect(applyCartConsent).toHaveBeenCalledOnce();
+    expect(region()).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  // EDPB 05/2020, paragraphs 113 and 114: withdrawing takes no more steps
+  // than giving consent from the same place.
+  test("withdrawing takes as many steps as giving", async () => {
+    const steps = async (from: boolean) => {
+      const user = userEvent.setup();
+      const opener = renderWithOpener({ cart: from });
+      let count = 0;
+      const step = async (target: Element) => {
+        count += 1;
+        await user.click(target);
+      };
+      await step(opener);
+      await step(screen.getByRole("switch", { name: messages.purposes.cart.label }));
+      await step(screen.getByRole("button", { name: messages.save }));
+      expect(readConsent()).toEqual({ cart: !from });
+      cleanup();
+      return count;
+    };
+
+    expect(await steps(true)).toBe(await steps(false));
   });
 });

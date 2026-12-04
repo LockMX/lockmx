@@ -34,6 +34,7 @@ export const en: Messages = {
     navigationTitle: "Navigation",
     legalTitle: "Legal",
     complaintsBook: "Complaints Book",
+    cookieSettings: "Cookie settings",
     copyright: "LockMX © {year}. All rights reserved.",
     credits: {
       lead: "Developed by",
@@ -299,7 +300,7 @@ export const en: Messages = {
   },
   cookieConsent: {
     title: "Cookies on this site",
-    text: "We use the cookies the site needs to work. With your consent, we also keep your cart for 30 days. You can change your choice whenever you like.",
+    text: "We use the cookies the site needs to work. With your consent, we also keep your cart for 30 days. You can change your choice whenever you like, from “Cookie settings” in the footer.",
     policyLink: "Cookie policy",
     acceptAll: "Accept all",
     refuseAll: "Refuse all",
