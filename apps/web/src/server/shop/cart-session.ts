@@ -3,22 +3,25 @@ import "server-only";
 // docs): a cookie is set only in a Server Function or a Route Handler, and
 // setting it in a Server Action re-renders the current page.
 import { cookies, headers } from "next/headers";
+import { CONSENT_COOKIE, parseConsent } from "@/lib/consent/consent";
 import { decodeExampleLines, encodeExampleLines, type ExampleLine } from "@/server/shop/example-cart";
 
 // The cart cookie (spec 007, decision 17): only the cart id, or, without the
-// store, the example lines; `HttpOnly`, `Secure` and `SameSite=Lax`, for 30
-// days. Whether it is exempt from consent waits for the cookie decision (open
-// point 6).
+// store, the example lines; `HttpOnly`, `Secure` and `SameSite=Lax`. It lasts
+// the browser session, or 30 days when the visitor chose to remember the cart
+// (spec 008, decisions 4 and 9; ADR 0017).
 
 export const CART_COOKIE = "lockmx_cart";
 
+/** The session cookie: no `Max-Age`, so the browser drops it on closing. */
 export const CART_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: true,
   sameSite: "lax",
   path: "/",
-  maxAge: 60 * 60 * 24 * 30,
 } as const;
+
+const REMEMBERED_MAX_AGE = 60 * 60 * 24 * 30;
 
 // A request to the machine itself, over plain HTTP: a local run and the
 // end-to-end tests. WebKit does not keep a `Secure` cookie set over
@@ -26,13 +29,24 @@ export const CART_COOKIE_OPTIONS = {
 // Firefox do; every other address keeps it `Secure`.
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
 
-/** Decision 17's options; not `Secure` only for a request to localhost itself. */
-export function cartCookieOptions(host: string | null) {
-  return host !== null && LOCAL_HOST.test(host) ? { ...CART_COOKIE_OPTIONS, secure: false } : CART_COOKIE_OPTIONS;
+/**
+ * The cookie's options: 30 days only when the visitor chose to remember the
+ * cart; not `Secure` only for a request to localhost itself.
+ */
+export function cartCookieOptions(host: string | null, rememberCart: boolean) {
+  const local = host !== null && LOCAL_HOST.test(host);
+  return {
+    ...CART_COOKIE_OPTIONS,
+    ...(local && { secure: false }),
+    ...(rememberCart && { maxAge: REMEMBERED_MAX_AGE }),
+  };
 }
 
+// The choice comes from the visitor's own cookie, so only `parseConsent`'s
+// strict reading of it counts; anything else is a session cookie.
 async function options() {
-  return cartCookieOptions((await headers()).get("host"));
+  const consent = parseConsent((await cookies()).get(CONSENT_COOKIE)?.value, new Date());
+  return cartCookieOptions((await headers()).get("host"), consent?.cart ?? false);
 }
 
 const EXAMPLE_PREFIX = "example:";
@@ -67,6 +81,12 @@ export async function saveShopifyCart(cartId: string): Promise<void> {
 
 export async function saveExampleCart(lines: readonly ExampleLine[]): Promise<void> {
   (await cookies()).set(CART_COOKIE, `${EXAMPLE_PREFIX}${encodeExampleLines(lines)}`, await options());
+}
+
+/** Rewrites an existing cart cookie with the life the current choice gives. */
+export async function applyConsentToCart(): Promise<void> {
+  const value = (await cookies()).get(CART_COOKIE)?.value;
+  if (value) (await cookies()).set(CART_COOKIE, value, await options());
 }
 
 export async function forgetCart(): Promise<void> {

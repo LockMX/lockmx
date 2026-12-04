@@ -85,8 +85,9 @@ for (const locale of locales) {
     // Read in the answer that sets it: Playwright's WebKit on Windows reports
     // every cookie as SameSite=None. `Secure` on every address but localhost
     // itself, where the test server runs over plain HTTP (cart-session.ts; the
-    // unit tests check `Secure`).
-    test("the cart cookie is HttpOnly and SameSite=Lax, for 30 days, out of reach of scripts", async ({ page }) => {
+    // unit tests check `Secure`). Without a cookie choice it lasts the browser
+    // session (spec 008, decision 4).
+    test("the cart cookie is HttpOnly and SameSite=Lax, for the session, out of reach of scripts", async ({ page }) => {
       await page.goto(`${locale.path}/products/example-helmet-support`);
       const answer = page.waitForResponse(
         async (response) =>
@@ -98,7 +99,8 @@ for (const locale of locales) {
       const header = (await (await answer).headerValue("set-cookie"))!;
       const cookie = header.split(/\n|, (?=lockmx_cart=)/).find((each) => each.startsWith("lockmx_cart="))!;
       const attributes = cookie.split(";").map((each) => each.trim().toLowerCase());
-      expect(attributes).toEqual(expect.arrayContaining(["httponly", "samesite=lax", "path=/", "max-age=2592000"]));
+      expect(attributes).toEqual(expect.arrayContaining(["httponly", "samesite=lax", "path=/"]));
+      expect(attributes.some((each) => each.startsWith("max-age=") || each.startsWith("expires="))).toBe(false);
       expect(await page.evaluate(() => document.cookie)).not.toContain("lockmx_cart");
     });
 
