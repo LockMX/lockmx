@@ -85,4 +85,4 @@ Proposal: B. The short life is a session cookie or a few hours, to choose in the
 
 ## Outcome
 
-ADR 0017 (`../decisions/0017-cookie-consent.md`), accepted on 2026-12-02. Spec 008 to be written.
+ADR 0017 (`../decisions/0017-cookie-consent.md`), accepted on 2026-12-02. Spec 008: `../specs/008-cookie-consent.md`.
