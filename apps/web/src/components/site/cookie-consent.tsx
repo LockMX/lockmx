@@ -81,10 +81,12 @@ export function CookieConsent({ messages, policyHref }: CookieConsentProps) {
   if (view === "closed") return null;
 
   return (
+    // Above the page's own fixed bars (the product's buy bar is at
+    // `--z-overlay`); a modal dialog is in the top layer, above any z-index.
     <section
       aria-labelledby={titleId}
       onFocus={rememberFocus}
-      className="fixed inset-x-0 bottom-0 z-(--z-header) border-t-2 border-border-strong bg-surface-card text-text-body shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-(--z-dialog) border-t-2 border-border-strong bg-surface-card text-text-body shadow-lg"
     >
       <div className="mx-auto flex max-w-page flex-col gap-4 px-gutter py-5">
         <h2 id={titleId} className="font-display text-heading-sm leading-tight font-bold text-text-strong uppercase italic">
