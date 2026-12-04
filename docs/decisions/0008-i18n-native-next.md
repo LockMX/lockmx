@@ -7,7 +7,7 @@
 
 The site is published in PT-PT and EN only (`ideas/project-brief.md`). All visible text goes through i18n (`AGENTS.md`). The Next.js documentation bundled with the installed version (16.3.6) describes a library-free approach: one dictionary per locale, a `[lang]` root segment, locale negotiation in `proxy.ts` from the `Accept-Language` header, and `generateStaticParams` for static rendering. It also lists third-party libraries (`next-intl`, `lingui`, `tolgee` and others) without comparing them.
 
-Choices already made by the owner for this decision: locale in the URL path, always prefixed (`/pt/...`, `/en/...`); first-visit locale from `Accept-Language`, with PT as fallback; no cookie to remember the choice, so this does not depend on the open cookie consent decision.
+Choices already made by the owner for this decision: locale in the URL path, always prefixed (`/pt/...`, `/en/...`); first-visit locale from `Accept-Language`, with PT as fallback; no cookie to remember the choice, so it needs no consent (ADR 0017).
 
 ## Decision
 
@@ -21,7 +21,7 @@ Use the pattern from the Next.js guide, with no i18n library:
 ## Alternatives considered
 
 - A library such as `next-intl`: ready-made message formatting (plurals, rich text) and helpers. Not chosen for now because it adds a production dependency and its own conventions before the project has content that needs them. Not evaluated against its documentation in this ADR. If plural or rich-text needs outgrow `Intl` and plain strings, a new ADR evaluates the libraries and supersedes this one. Moving later is contained, since components read text from one place.
-- Locale in a cookie or a domain per language: not chosen. A cookie links this work to the open consent decision, and domains need hosting decisions that are still open.
+- Locale in a cookie or a domain per language: not chosen. A cookie to remember the language would need consent (ADR 0017), and domains need hosting decisions that are still open.
 
 ## Consequences
 

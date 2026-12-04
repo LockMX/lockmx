@@ -13,7 +13,7 @@ The project has no database (ADR 0014), so a limit written in our code would nee
 
 The cart (spec 007) adds two more ways in, each a request to Shopify with the private token:
 
-- the cart actions, Server Actions that create and change carts on Shopify for any visitor (`apps/web/src/server/shop/cart-actions.ts`). A Server Action "runs as a POST request against the page that invokes it", so it has no path of its own; the browser sends it with the header `next-action` (`ACTION_HEADER` in Next.js 16.3.6). The cart actions are the only Server Actions of the site;
+- the cart actions, Server Actions that create and change carts on Shopify for any visitor (`apps/web/src/server/shop/cart-actions.ts`). A Server Action "runs as a POST request against the page that invokes it", so it has no path of its own; the browser sends it with the header `next-action` (`ACTION_HEADER` in Next.js 16.3.6). Since spec 008, `applyCartConsent` (`apps/web/src/server/shop/consent-actions.ts`), which only rewrites the cart cookie and calls no Shopify, is the other Server Action, under the same header;
 - `GET /api/cart/count`, asked once per page for the header, which reads the cart on Shopify when the visitor has one.
 
 A person changing a cart sends a few requests a minute: quantities are sent 400 ms after the last change.
@@ -39,7 +39,7 @@ Widened on 2026-11-30 (owner): the one rule of the Hobby plan covers the cart to
 
 Checked on 2026-12-01, from one address, in under 20 seconds: a probe and 45 requests to `/api/cart/count`, 45 to `/api/search` and 30 POSTs to `/pt` with a `next-action` header. The first 100 were answered by the application and every later one by the firewall with 403, so the three groups share one counter per address, which the documentation does not say. A minute later the address was answered again.
 
-Over the limit the firewall answers 403 itself. In the dashboard a rule takes one action, so Log and Deny cannot be combined, and the default 429 asked for the Pro plan (owner, 2026-12-01; not found in the documentation read). The search bar treats the 403, like any failure, as no suggestion. The header then shows no count, as for any failed answer. A 403 to a Server Action makes the action reject in the browser (`server-action-reducer.js` of Next.js 16.3.6 throws on any answer that is not RSC); the cart's buttons catch it and say the store could not be reached (`apps/web/src/components/site/reach-cart.ts`). The listing (`/shop?q=`) is a page, not this endpoint, and is not under this rule.
+Over the limit the firewall answers 403 itself. In the dashboard a rule takes one action, so Log and Deny cannot be combined, and the default 429 asked for the Pro plan (owner, 2026-12-01; not found in the documentation read). The search bar treats the 403, like any failure, as no suggestion. The header then shows no count, as for any failed answer. A 403 to a Server Action makes the action reject in the browser (`server-action-reducer.js` of Next.js 16.3.6 throws on any answer that is not RSC); the cart's buttons catch it and say the store could not be reached (`apps/web/src/components/site/reach-cart.ts`). The cookie banner ignores a rejected `applyCartConsent`: the choice is saved in the browser and the next cart write applies it (`cookie-consent.tsx`). The listing (`/shop?q=`) is a page, not this endpoint, and is not under this rule.
 
 The rule is not in the repository: the page on custom rules says `vercel.json` supports only the `challenge` and `deny` actions. This table is its record.
 
@@ -57,7 +57,7 @@ The rule is not in the repository: the page on custom rules says `vercel.json` s
 - This takes the single rule of the Hobby plan; Pro allows 40. The commercial use risk of Hobby is recorded in ADR 0007.
 - The limit exists only where the rule is published: the page on custom rules says publishing applies the changes "to your production deployment"; whether preview deployments are covered was not verified.
 - "Rate limit counters are tracked on a per-region basis", so traffic from several regions can exceed the limit of one.
-- People behind one shared address share the limit, and since 2026-11-30 a visitor's searches and cart changes share it too.
+- People behind one shared address share the limit, and since 2026-11-30 a visitor's searches, cart changes and cookie choices share it too.
 - A new Server Action anywhere in the site falls under this rule through its `next-action` header.
 - It cannot be tested locally or in CI. It is checked by hand after publishing, by sending more than 100 requests in a minute from one address (2026-12-01, above). The Log phase the Vercel page advises was skipped: with one action per rule, Log would leave the endpoints without a limit.
 - Persistent actions (blocking the address for a time after the limit) are for Pro and Enterprise and are not used.

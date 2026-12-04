@@ -11,7 +11,7 @@ Legal and regulatory requirements that the site and the shop must meet, each wit
 ## Files
 
 - `site-information-and-complaints.md`: information the site must show (identification and contacts), the Complaints Book, consumer dispute resolution, and the EU dispute resolution platform that no longer exists.
-- `cookies.md`: the cookies the site sets (the cart cookie), for the consent decision, which is still open.
+- `cookies.md`: the cookies the site sets, their attributes and lifetimes (ADR 0017, spec 008).
 - `returns-and-withdrawal.md`: the return policy against the withdrawal right of distance sales and the legal guarantee of goods, with the discrepancies to take to the client.
 
 ## Planned
