@@ -8,6 +8,7 @@ import { defaultLocale, htmlLang, locales, type Locale } from "@/lib/i18n/config
 export const modularSystemPath = "/modular-system";
 export const contactPath = "/contact";
 export const privacyPolicyPath = "/privacy-policy";
+export const cookiePolicyPath = "/cookies";
 export const termsPath = "/terms";
 export const returnPolicyPath = "/returns";
 
@@ -16,6 +17,7 @@ export const publicPaths: readonly string[] = [
   modularSystemPath,
   contactPath,
   privacyPolicyPath,
+  cookiePolicyPath,
   termsPath,
   returnPolicyPath,
 ];

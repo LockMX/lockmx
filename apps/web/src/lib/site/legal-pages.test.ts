@@ -16,14 +16,12 @@ describe("legalPages", () => {
 
   // A page joins the sitemap with its real content (spec 004, T7).
   test("puts the policies with their text in the sitemap", () => {
-    for (const page of ["privacy", "terms", "returns"] as const) {
+    for (const page of ["privacy", "cookies", "terms", "returns"] as const) {
       expect(publicPaths).toContain(legalPagePaths[page]);
     }
   });
 
-  test("keeps the placeholders out of the sitemap", () => {
-    for (const page of ["company", "cookies"] as const) {
-      expect(publicPaths).not.toContain(legalPagePaths[page]);
-    }
+  test("keeps the placeholder out of the sitemap", () => {
+    expect(publicPaths).not.toContain(legalPagePaths.company);
   });
 });

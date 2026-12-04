@@ -42,6 +42,7 @@ describe("publicPaths", () => {
       "/modular-system",
       "/contact",
       "/privacy-policy",
+      "/cookies",
       "/terms",
       "/returns",
     ]);

@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 
-// The policy texts kept in the repository (spec 004, T7).
+// The policy texts kept in the repository (spec 004, T7; the cookie policy,
+// spec 008, T5).
 const pages = [
   {
     address: "/pt/privacy-policy",
@@ -19,6 +20,24 @@ const pages = [
     firstHeading: "TABLE OF CONTENTS",
     firstSection: "1. WHAT INFORMATION DO WE COLLECT?",
     firstSectionId: "infocollect",
+  },
+  {
+    address: "/pt/cookies",
+    home: "/pt",
+    title: "Política de cookies",
+    lastUpdated: "Última atualização: 4 de dezembro de 2026",
+    firstHeading: "1. O QUE É UM COOKIE?",
+    firstSection: "",
+    firstSectionId: "",
+  },
+  {
+    address: "/en/cookies",
+    home: "/en",
+    title: "Cookie policy",
+    lastUpdated: "Last updated December 4, 2026",
+    firstHeading: "1. WHAT IS A COOKIE?",
+    firstSection: "",
+    firstSectionId: "",
   },
   {
     address: "/pt/terms",
@@ -138,6 +157,36 @@ test("the privacy policy shows its table", async ({ page }) => {
 
   await expect(page.getByRole("main").getByRole("table")).toBeVisible();
 });
+
+// Spec 008, T5: one row per cookie the site sets, with its purpose and lifetime.
+for (const { address, rows } of [
+  {
+    address: "/pt/cookies",
+    rows: [
+      ["lockmx_consent", "Guarda a sua escolha sobre cookies", "6 meses"],
+      ["lockmx_cart", "Lembrar o carrinho", "30 dias"],
+    ],
+  },
+  {
+    address: "/en/cookies",
+    rows: [
+      ["lockmx_consent", "Keeps your cookie choice", "6 months"],
+      ["lockmx_cart", "Remember the cart", "30 days"],
+    ],
+  },
+]) {
+  test(`${address} lists each cookie with its purpose and lifetime`, async ({ page }) => {
+    await page.goto(address);
+
+    const table = page.getByRole("main").getByRole("table");
+    for (const [name, purpose, lifetime] of rows) {
+      const row = table.getByRole("row").filter({ has: page.getByRole("cell", { name, exact: true }) });
+      await expect(row).toHaveCount(1);
+      await expect(row).toContainText(purpose);
+      await expect(row).toContainText(lifetime);
+    }
+  });
+}
 
 test("the sitemap lists the policies in both languages", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();

@@ -291,6 +291,7 @@ export const en: Messages = {
     privacy: "Privacy policy",
     privacyDescription: "The LockMX privacy policy.",
     cookies: "Cookie policy",
+    cookiesDescription: "The LockMX cookie policy.",
     terms: "Terms and conditions",
     termsDescription: "The terms and conditions of LockMX.",
     returns: "Return policy",
