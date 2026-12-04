@@ -1,6 +1,6 @@
 # 008. Cookie consent and the cookie policy
 
-- Status: draft
+- Status: approved by the owner on 2026-12-04. Not started.
 - Idea: `../ideas/cookie-consent.md`
 - Decisions: `../decisions/0017-cookie-consent.md`
 

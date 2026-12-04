@@ -7,7 +7,7 @@ Mark a condition done with its date and who checked it.
 ## Legal and content
 
 - [ ] **Company information page** (`/company`): the client's data. Spec 004, T7 (`../specs/004-landing-page.md`); what it must show: `../compliance/site-information-and-complaints.md`. The site cannot leave "coming soon" with the placeholder.
-- [ ] **Cookie consent and the cookie policy page** (`/cookies`): the owner writes the policy, the banner is built in this project (ADR and spec still to write, `../../AGENTS.md`). The cookies the site sets: `../compliance/cookies.md`.
+- [ ] **Cookie consent and the cookie policy page** (`/cookies`): ADR 0017 and spec 008 (`../decisions/0017-cookie-consent.md`, `../specs/008-cookie-consent.md`). The policy text is the team's draft until the owner's edits and the legal review; the spec's open points (Shopify's checkout, proof of consent, the privacy policy) go to the legal review. The cookies the site sets: `../compliance/cookies.md`.
 - [ ] **DL 24/2014, arts. 17.º and 4.º, n.º 1**: the current wording confirmed in the Diário da República, which also settles the alínea (n) or p)) of the no-withdrawal information. Until then the no-withdrawal notice of the product pages is provisional. `../compliance/returns-and-withdrawal.md` ("Open"), spec 007, open point 5.
 - [ ] **Return policy**: the discrepancies with the law settled with the client and the text changed. `../compliance/returns-and-withdrawal.md`.
 - [ ] **Legal review** of the site's texts by whoever is responsible for the legal side of the client's business. `../compliance/README.md`.

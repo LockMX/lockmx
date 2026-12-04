@@ -119,5 +119,6 @@ Decided in `decisions/0009-styling-design-tokens-tailwind.md`, `0010-icons-lucid
 | Playwright as end-to-end test runner | `decisions/0013-e2e-test-runner.md` | accepted |
 | Shopify as the commerce backend, headless | `decisions/0014-shopify-headless-commerce.md` | accepted |
 | Rate limit of the search suggestions and the cart in the hosting firewall | `decisions/0016-search-rate-limit.md` | accepted |
+| Cookie consent built in the site | `decisions/0017-cookie-consent.md` | accepted |
 
-Withdrawn decisions, and why, are listed in `decisions/README.md`. Cookie consent management is still open (no ADR yet; its direction is in `../AGENTS.md`).
+Withdrawn decisions, and why, are listed in `decisions/README.md`.
