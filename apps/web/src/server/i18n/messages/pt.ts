@@ -34,6 +34,7 @@ export const pt = {
     navigationTitle: "Navegação",
     legalTitle: "Legal",
     complaintsBook: "Livro de Reclamações",
+    cookieSettings: "Definições de cookies",
     // {year} is replaced by the current year.
     copyright: "LockMX © {year}. Todos os direitos reservados.",
     credits: {
@@ -315,7 +316,7 @@ export const pt = {
   },
   cookieConsent: {
     title: "Cookies neste site",
-    text: "Usamos os cookies de que o site precisa para funcionar. Com a sua autorização, guardamos também o seu carrinho durante 30 dias. Pode mudar a sua escolha quando quiser.",
+    text: "Usamos os cookies de que o site precisa para funcionar. Com a sua autorização, guardamos também o seu carrinho durante 30 dias. Pode mudar a sua escolha quando quiser, em «Definições de cookies», no rodapé.",
     policyLink: "Política de cookies",
     acceptAll: "Aceitar todos",
     refuseAll: "Recusar todos",

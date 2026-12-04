@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button, Switch } from "@/components/ui";
 import type { ConsentChoice } from "@/lib/consent/consent";
 import { readConsent, writeConsent } from "@/lib/consent/consent-browser";
+import { onOpenCookieSettings } from "@/lib/consent/cookie-settings";
 import type { Messages } from "@/server/i18n/messages/pt";
 import { applyCartConsent } from "@/server/shop/consent-actions";
 
@@ -25,7 +26,8 @@ const ACCEPTED: ConsentChoice = { cart: true };
  * The cookie banner (spec 008, decision 10): a labelled region at the bottom
  * of the screen, not a dialog, so the page stays usable and the focus is not
  * trapped. It shows after hydration when the visitor has no valid choice, so
- * the pages stay static.
+ * the pages stay static. The footer's "Cookie settings" opens it again on the
+ * second layer, with the current choice (decision 11).
  */
 export function CookieConsent({ messages, policyHref }: CookieConsentProps) {
   const [view, setView] = useState<View>("closed");
@@ -39,6 +41,17 @@ export function CookieConsent({ messages, policyHref }: CookieConsentProps) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (readConsent() === null) setView("first");
   }, []);
+
+  useEffect(
+    () =>
+      onOpenCookieSettings(() => {
+        setChoice(readConsent() ?? REFUSED);
+        setView("choose");
+        // Already open on the second layer: the effect below does not run again.
+        cartSwitch.current?.focus();
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (view === "choose") cartSwitch.current?.focus();

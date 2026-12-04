@@ -93,6 +93,7 @@ export default async function MarketingLayout({ children, modal }: MarketingLayo
         legalTitle={footer.legalTitle}
         legalItems={legalItems}
         complaintsBookLabel={footer.complaintsBook}
+        cookieSettingsLabel={footer.cookieSettings}
         copyright={copyright}
         credits={footer.credits}
       />

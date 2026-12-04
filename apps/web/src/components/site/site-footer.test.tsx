@@ -27,6 +27,7 @@ const props = {
     { href: "/pt/privacy-policy", label: "Política de privacidade" },
   ],
   complaintsBookLabel: "Livro de Reclamações",
+  cookieSettingsLabel: "Definições de cookies",
   copyright: "LockMX © 2026. Todos os direitos reservados.",
   credits: {
     lead: "Desenvolvido por",
@@ -133,5 +134,13 @@ describe("SiteFooter", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(link.parentElement?.textContent).toContain("Desenvolvido por");
+  });
+
+  // Spec 008, decision 11.
+  test("has the cookie settings button in the legal column", () => {
+    render(<SiteFooter {...props} />);
+
+    const legal = screen.getByRole("navigation", { name: "Legal" });
+    expect(within(legal).getByRole("button", { name: "Definições de cookies" })).toBeTruthy();
   });
 });
