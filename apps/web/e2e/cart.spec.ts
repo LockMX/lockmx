@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 // The cart page and the header's count (spec 007, T9), on the example cart:
 // the store is not connected in the end-to-end tests.

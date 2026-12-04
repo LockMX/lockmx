@@ -297,6 +297,26 @@ export const en: Messages = {
     pending: "Under construction",
     home: "Back to home",
   },
+  cookieConsent: {
+    title: "Cookies on this site",
+    text: "We use the cookies the site needs to work. With your consent, we also keep your cart for 30 days. You can change your choice whenever you like.",
+    policyLink: "Cookie policy",
+    acceptAll: "Accept all",
+    refuseAll: "Refuse all",
+    choose: "Choose",
+    save: "Save choice",
+    purposes: {
+      necessary: {
+        label: "Necessary",
+        description: "For the site and the cart to work. Always on.",
+      },
+      cart: {
+        label: "Remember the cart",
+        description:
+          "Keeps the cart for 30 days, even after you close the browser. Without it, the cart lasts until you close the browser.",
+      },
+    },
+  },
   notFound: {
     title: "Page not found",
     message: "The address you opened does not exist or has changed.",

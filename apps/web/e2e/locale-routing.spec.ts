@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const homes = [
   { path: "/pt", lang: "pt-PT", switcher: "Idioma", current: "Português", other: "English", otherPath: "/en" },

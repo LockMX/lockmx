@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "./fixtures";
 
 // The shop sections of the landing page (spec 005, decision 1), with example data.
 const locales = [

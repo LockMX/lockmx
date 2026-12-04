@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // The origin the test server is built with (playwright.config.ts).
 const origin = "https://lockmx.com";

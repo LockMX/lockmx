@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const locales = [
   { path: "/pt", heading: "Página não encontrada", home: "Voltar ao início" },

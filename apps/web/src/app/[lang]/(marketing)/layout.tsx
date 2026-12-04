@@ -2,6 +2,7 @@
 // the group gives its pages this layout without changing their address.
 // parallel-routes.md, "Modals": the `modal` slot holds the product panel
 // (spec 007), rendered beside the page.
+import { CookieConsent } from "@/components/site/cookie-consent";
 import { ErrorMessagesProvider } from "@/components/site/error-messages";
 import { OpenProductProvider } from "@/components/site/open-product";
 import { PageTransition } from "@/components/site/page-transition";
@@ -33,7 +34,7 @@ type MarketingLayoutProps = {
 // The shell of every public page: skip link, header, main content and footer.
 export default async function MarketingLayout({ children, modal }: MarketingLayoutProps) {
   const locale = await getCurrentLocale();
-  const { navigation, header, footer, legal, languageSwitcher, error, contact } =
+  const { navigation, header, footer, legal, languageSwitcher, error, contact, cookieConsent } =
     await getMessages(locale);
 
   const homeHref = `/${locale}`;
@@ -95,6 +96,8 @@ export default async function MarketingLayout({ children, modal }: MarketingLayo
         copyright={copyright}
         credits={footer.credits}
       />
+      {/* Shown after hydration only when the visitor has not chosen (spec 008). */}
+      <CookieConsent messages={cookieConsent} policyHref={legalPageHref(locale, "cookies")} />
       {/* Outside the page's crossfade: the panel opens over the page and leaves it as it was. */}
       {modal}
     </>
