@@ -59,6 +59,10 @@ export default async function MarketingLayout({ children, modal }: MarketingLayo
     <>
       <SectionFocus />
       <SkipLink targetId={MAIN_ID} label={header.skipToContent} />
+      {/* Shown after hydration only when the visitor has not chosen (spec 008).
+          At the bottom of the screen, but early in the tab order, so the
+          keyboard reaches it without crossing the page. */}
+      <CookieConsent messages={cookieConsent} policyHref={legalPageHref(locale, "cookies")} />
       <SiteHeader
         locale={locale}
         homeHref={homeHref}
@@ -97,8 +101,6 @@ export default async function MarketingLayout({ children, modal }: MarketingLayo
         copyright={copyright}
         credits={footer.credits}
       />
-      {/* Shown after hydration only when the visitor has not chosen (spec 008). */}
-      <CookieConsent messages={cookieConsent} policyHref={legalPageHref(locale, "cookies")} />
       {/* Outside the page's crossfade: the panel opens over the page and leaves it as it was. */}
       {modal}
     </>
