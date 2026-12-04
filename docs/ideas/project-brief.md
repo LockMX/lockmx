@@ -36,7 +36,7 @@ The shop is Shopify behind our own Next.js frontend (ADR 0014): catalogue, stock
 
 ## Constraints and status
 
-- Legal texts (privacy, terms) and their legal review are handled by the client; the cookie policy is written by the owner (2026-11-30).
+- Legal texts (privacy, terms) and their legal review are handled by the client; the cookie policy is drafted by the team from the inventory, edited by the owner, then reviewed (spec 008, decision 6).
 - Brand identity exists. The design system is built around it, with Claude Design.
 - The `@lockmx.com` mailboxes are on AWS (`../integrations/aws-ses-mailboxes.md`).
 - Costs of third-party services (Shopify, hosting, invoicing) are paid by the client.

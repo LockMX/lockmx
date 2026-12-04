@@ -1,6 +1,6 @@
 # Cookies
 
-The cookies the site sets, for the cookie consent decision (open in `../../AGENTS.md`) and the cookie policy. A technical record, not legal advice.
+The cookies the site sets, for the cookie consent (ADR 0017, spec 008) and the cookie policy. A technical record, not legal advice.
 
 ## Inventory
 
@@ -12,5 +12,4 @@ No other cookie is set by this site's code. The language is in the address, not 
 
 ## Open
 
-- Whether `lockmx_cart` is exempt from consent as strictly necessary for a service the visitor asked for is **not verified** against the Portuguese law and the regulator's guidance. It waits for the cookie consent decision (spec 007, open point 6). Nothing here is to be read as that answer.
-- The cookie consent decision itself (spec 007, open point 6). Direction set by the owner on 2026-11-30: the owner writes the cookie policy, and the consent banner is built in this project, with no third-party tool. An ADR and a spec come before building it.
+- Decided by ADR 0017 (`../decisions/0017-cookie-consent.md`), not yet built: `lockmx_cart` is exempt only as a session cookie (WP194), and lasts 30 days only with the visitor's consent; the choice is kept in a new cookie, `lockmx_consent`, for 6 months. Spec 008 builds it (T2, T3) and updates this inventory (T7). Until then the table above describes the code as it is.

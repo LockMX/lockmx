@@ -134,7 +134,7 @@ These came from the spec, not from the owner. The owner approved them with the s
     - it is `HttpOnly`, `Secure` and `SameSite=Lax`, for 30 days;
     - only Server Functions set it.
 
-    It is needed for a service the visitor asked for. Whether it is exempt from consent is checked against the open cookie decision (open point 6).
+    It is needed for a service the visitor asked for. Amended by ADR 0017 (open point 6): without consent it is a session cookie, and it lasts 30 days only with consent; spec 008, T2, builds it.
 
     As built: without the store the cookie also holds the example lines (T7 notes), and it is not `Secure` on a request to localhost itself (T8 notes). The inventory is `../compliance/cookies.md`.
 
@@ -149,7 +149,7 @@ These came from the spec, not from the owner. The owner approved them with the s
    - the vehicles as variants;
    - the quote address (`crew@lockmx.com` until told otherwise);
    - the notice that goods made to the buyer's specifications have no right of withdrawal (DL 24/2014, art. 17.º). Built on 2026-11-30 with the team's own text, which the client may change (T10 notes). It is provisional: checking the current wording of art. 17.º and art. 4.º in the Diário da República is a launch condition (rule of `../compliance/README.md`).
-6. **The cart cookie and consent.** The cookie consent decision is still open; the owner set its direction on 2026-11-30 (`../compliance/cookies.md`, "Open").
+6. **The cart cookie and consent.** Resolved by ADR 0017, accepted on 2026-12-02: a session cookie without consent, 30 days with it (`../decisions/0017-cookie-consent.md`). Built by spec 008, T2.
 7. **Rate limit of the cart actions.** Resolved by the owner on 2026-11-30: ADR 0016's rule is widened to the cart actions (header `next-action`) and `/api/cart/count`, same numbers, one budget per address (`../decisions/0016-search-rate-limit.md`). The owner changed the rule in the Vercel dashboard on 2026-12-01, when T1 to T12 were merged, with the action Deny (403); its shared counter was checked the same day (ADR 0016). Found on 2026-11-30:
    - a Server Action "runs as a POST request against the page that invokes it" (Next.js 16.3.6 bundled docs, `01-app/02-guides/server-actions.md`), so the actions have no address of their own;
    - Vercel Hobby allows one rate limiting rule per project, and ADR 0016's rule on `/api/search` takes it;

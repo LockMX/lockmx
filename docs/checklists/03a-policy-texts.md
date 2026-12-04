@@ -29,7 +29,7 @@ All paths are inside `apps/web/` unless they start with `docs/`.
 
 ## Importing a new policy from a generator export
 
-Done for the three policies above; the cookie policy is still to come this way.
+Done for the three policies above. The cookie policy does not come this way: the team drafts it from the cookie list in the code (spec 008, T5).
 
 1. **Get the export.** Termly: the policy's HTML export, one file per policy. Keep it outside the repository (`debugging/` is ignored by git) and read the whole of it before converting: it is the client's legal text.
 2. **Convert.** `python -I docs/checklists/policy-texts-import.py <export.html> apps/web/src/server/site/policies/<name>.en.ts <exportName>`. The script writes the module and prints its check. Expected: "text equal to the export ... True"; every dropped link is a link without text (hidden sections, Termly's hidden data request link, `None`); no duplicate ids; no link within the page without a target. If the text is not equal, do not go on: compare the two by hand.
