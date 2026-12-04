@@ -1,6 +1,6 @@
-# Checklist: policy texts (privacy, terms, returns)
+# Checklist: policy texts (privacy, cookies, terms, returns)
 
-Repeats how the policy texts of the site were brought in on 2026-11-17 (T7 of `../specs/004-landing-page.md`, parts 1 to 3) and how they are kept from then on. The texts were generated in Termly by the owner and exported as HTML. Since that day **the repository is the source of the texts**: they are changed here, never in Termly, and Termly is not read again.
+Repeats how the policy texts of the site were brought in on 2026-11-17 (T7 of `../specs/004-landing-page.md`, parts 1 to 3) and how they are kept from then on. The texts were generated in Termly by the owner and exported as HTML, except the cookie policy, drafted by the team (spec 008). Since that day **the repository is the source of the texts**: they are changed here, never in Termly, and Termly is not read again.
 
 All paths are inside `apps/web/` unless they start with `docs/`.
 
@@ -9,6 +9,7 @@ All paths are inside `apps/web/` unless they start with `docs/`.
 | Policy | Page | Files |
 |---|---|---|
 | Privacy policy | `/privacy-policy` | `src/server/site/policies/privacy-policy.en.ts`, `privacy-policy.pt.ts` |
+| Cookie policy | `/cookies` | `src/server/site/policies/cookie-policy.en.ts`, `cookie-policy.pt.ts`; its table from `src/lib/consent/cookies.ts` (`cookie-table.ts`), see `06-cookie-consent.md`, step 6 |
 | Terms and conditions | `/terms` | `src/server/site/policies/terms.en.ts`, `terms.pt.ts` |
 | Return policy | `/returns` | `src/server/site/policies/return-policy.en.ts`, `return-policy.pt.ts` |
 
