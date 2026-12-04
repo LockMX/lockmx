@@ -60,6 +60,7 @@ Constraints from the code:
 
 ## Consequences
 
+- Analytics comes in a later consent version. The banner ships with Necessary and Remember the cart (version 1); spec 008, T8, adds Analytics as version 2 when the client's GA4 property exists, and the version change asks every visitor again (owner, 2026-12-04).
 - GA4 measures only visitors who accept analytics, so its numbers undercount.
 - A visitor who refuses keeps a cart only while the browser is open.
 - One more cookie, `lockmx_consent`, in the inventory and the policy.

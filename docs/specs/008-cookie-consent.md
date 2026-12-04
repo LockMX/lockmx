@@ -1,6 +1,6 @@
 # 008. Cookie consent and the cookie policy
 
-- Status: approved by the owner on 2026-12-04. Not started.
+- Status: approved by the owner on 2026-12-04. In progress: T1 to T7 done on 2026-12-04; T8 waits for the client's GA4 property.
 - Idea: `../ideas/cookie-consent.md`
 - Decisions: `../decisions/0017-cookie-consent.md`
 
@@ -256,3 +256,12 @@ Read at the start of the task that needs them, and cited in its notes:
   - a version 1 choice is asked again.
 - Tests: unit tests, and end-to-end tests that block and count requests to Google's domains.
 - Commit: `feat: load google analytics after consent`
+
+## Notes from the implementation
+
+- T1: the value is `<version>.<flags>.<YYYYMMDD>`, one `1` or `0` per purpose asked for, the day in UTC (for example `1.1.20261204`). A month is whole when its day comes round again; a choice of 31 August lasts to the end of February.
+- T2: the action is `applyCartConsent` in `apps/web/src/server/shop/consent-actions.ts`; the rewrite is `applyConsentToCart` in `cart-session.ts`. ADR 0016's rule matches any `next-action` header, so it counts the new action.
+- T3: MDN's `Document.cookie` and `Set-Cookie` pages read on 2026-12-04 for the write (`apps/web/src/lib/consent/consent-browser.ts`). The banner gives the focus back to the element it came from when it entered the region. A failed `applyCartConsent` leaves the choice saved; the next write of the cart applies it.
+- T4: the footer's request is a browser event (`apps/web/src/lib/consent/cookie-settings.ts`). The second layer has only "Save", as decision 11 says: withdrawing and giving consent from the footer take the same three steps.
+- T5: Shopify's privacy policy (`https://www.shopify.com/legal/privacy`, updated 2026-07-07) and cookie policy (`https://www.shopify.com/legal/cookies`, updated 2026-11-20) read on 2026-12-04; both apply to buyers at a store on Shopify. The list's test finds the cookies the code writes by scanning `src/` for `*_COOKIE` constants.
+- T6: two changes to T3's banner came from these tests. It is rendered right after the skip link, so the keyboard reaches it before the page, and its layer is `--z-dialog`, above the product's buy bar on narrow screens. The product's "added" toast stays above it.

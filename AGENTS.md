@@ -73,7 +73,7 @@ Online store for LockMX (motocross products: tyres and racks for carrying equipm
 - Shop: spec 005 is in progress, only T11 left (waits for the supplier).
 - Spec 006, visual refinements (motion, section titles, footer), is done.
 - Spec 007, the product pages and the cart, is in progress: T1 to T12 done, only T13 left (waits for the supplier) (`docs/specs/007-product-pages.md`). The customer garage is a separate idea on the branch `idea/customer-garage`.
-- Cookie consent: ADR 0017 accepted; spec 008 approved by the owner on 2026-12-04, not started (`docs/specs/008-cookie-consent.md`). The banner and the cookie policy page (`/cookies`) are built in this project, with no third-party tool; the team drafts the policy text, the owner edits it, then the legal review. Google Analytics 4 is its last task, T8, which waits for the client's GA4 property.
+- Cookie consent: spec 008 is in progress: T1 to T7 done, only T8 left (Google Analytics 4, waits for the client's GA4 property) (`docs/specs/008-cookie-consent.md`, ADR 0017). The banner, the footer's "Cookie settings" and the cookie policy page (`/cookies`) are built in this project, with no third-party tool. The policy text is the team's draft (decision 6): the owner edits it, then the legal review.
 - Launch conditions, in one list: `docs/runbooks/launch.md`.
 - Accepted: Vitest as unit test runner (ADR 0004), Playwright as end-to-end test runner (ADR 0013).
 - Web app specific rules: `apps/web/AGENTS.md`.
